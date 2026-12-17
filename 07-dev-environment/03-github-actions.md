@@ -1,12 +1,12 @@
 # GitHub Actions による CI
 
-ファイル: [`.github/workflows/check.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/.github/workflows/check.yml)
+ファイル: [`.github/workflows/check.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/.github/workflows/check.yml)
 
 プルリクエストのたびに、端末と同じ `make check` を実行します。
 
 ## 薄い CI
 
-[`.github/workflows/check.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/.github/workflows/check.yml#L52-L65)(L52〜L65)
+[`.github/workflows/check.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/.github/workflows/check.yml#L52-L65)(L52〜L65)
 
 ```yaml
       # テストのための PostgreSQL のパスワード。実行のたびに、乱数から作り、実行ごとの、一時的な場所に置く。
@@ -35,7 +35,7 @@ Go や Node.js を準備する `setup-go` や `setup-node` もありません。
 
 ## 安全のための設定
 
-[`.github/workflows/check.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/.github/workflows/check.yml#L16-L23)(L16〜L23)
+[`.github/workflows/check.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/.github/workflows/check.yml#L16-L23)(L16〜L23)
 
 ```yaml
 # リポジトリの内容を、読むだけである。
@@ -48,7 +48,7 @@ concurrency:
   cancel-in-progress: true
 ```
 
-[`.github/workflows/check.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/.github/workflows/check.yml#L30-L36)(L30〜L36)
+[`.github/workflows/check.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/.github/workflows/check.yml#L30-L36)(L30〜L36)
 
 ```yaml
       # アクションの版は、コミットで固定する(v7.0.1)。
@@ -79,7 +79,7 @@ concurrency:
 | `on.pull_request.paths-ignore: ['**.md']` | ジョブ自体が動かず、「必須の確認」が**永遠に待機中**になり、マージできない |
 | **ジョブは動かし、中で分岐する**(採用) | 常に結果が出るので、必須の確認を満たせる |
 
-[`.github/workflows/check.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/.github/workflows/check.yml#L38-L50)(L38〜L50)
+[`.github/workflows/check.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/.github/workflows/check.yml#L38-L50)(L38〜L50)
 
 ```yaml
       # 変更が、文書(.md)だけかどうかを、判定する。HEAD は、マージ先に、プルリクエストを重ねたコミットであり、

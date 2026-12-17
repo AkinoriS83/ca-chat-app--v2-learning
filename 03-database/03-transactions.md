@@ -1,6 +1,6 @@
 # トランザクションと同時実行
 
-ファイル: [`sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/store.go) の `Save`、[`accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/accounts.go) の `Register`
+ファイル: [`sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/store.go) の `Save`、[`accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/accounts.go) の `Register`
 
 「1人で試すと動くのに、同時に使うと壊れる」。この種の不具合は、テストで見つけにくく、本番で突然現れます。このプロジェクトが同時実行をどう扱っているかを、2つの操作で見ます。
 
@@ -12,7 +12,7 @@
 2. 会話内の位置は、1から隙間なく続く。
 3. 同じ送信(送信者と送信の識別子が同じ)は、1件しか保管されない。
 
-[`server/internal/adapter/sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/store.go#L114-L185)(L114〜L185)
+[`server/internal/adapter/sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/store.go#L114-L185)(L114〜L185)
 
 ```go
 // Save は、会話がなければ成立させ、メッセージを保管する。1つのトランザクションで行う。
@@ -144,7 +144,7 @@ SQLite は、書き込みのトランザクションを同時に1つしか許し
 
 `Register` は、申し込みを消して利用者を作ります。
 
-[`server/internal/adapter/sqlstore/accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/accounts.go#L110-L147)(L110〜L147)
+[`server/internal/adapter/sqlstore/accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/accounts.go#L110-L147)(L110〜L147)
 
 ```go
 func (s Accounts) Register(ctx context.Context, application domain.CredentialDigest, account domain.Account) error {
@@ -201,7 +201,7 @@ ON CONFLICT DO NOTHING`,
 
 ## 同時実行をテストする
 
-[`server/internal/adapter/sqlstore/store_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/store_test.go#L359-L395)(L359〜L395)
+[`server/internal/adapter/sqlstore/store_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/store_test.go#L359-L395)(L359〜L395)
 
 ```go
 // WS-06: 2人が、同時に、最初のメッセージを保管しても、会話は1つであり、両方のメッセージが、その会話に入る。

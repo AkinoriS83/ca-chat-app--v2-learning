@@ -1,8 +1,8 @@
 # 状態と手順の分離
 
-ファイル: [`client/src/chat/`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/24e8fc1/client/src/chat)、[`client/src/api/transport.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/src/api/transport.ts)
+ファイル: [`client/src/chat/`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/v0.1.0/client/src/chat)、[`client/src/api/transport.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/src/api/transport.ts)
 
-クライアントには Clean Architecture の層を適用していません([ADR-0001](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0001-layering-scope.md))。守るべき業務の規則がサーバーにあるからです。とはいえ、無秩序でもありません。
+クライアントには Clean Architecture の層を適用していません([ADR-0001](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0001-layering-scope.md))。守るべき業務の規則がサーバーにあるからです。とはいえ、無秩序でもありません。
 
 ## 3つの責務
 
@@ -43,7 +43,7 @@ flowchart LR
 
 ## 状態は、1つの値
 
-[`client/src/chat/types.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/src/chat/types.ts#L55-L69)(L55〜L69)
+[`client/src/chat/types.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/src/chat/types.ts#L55-L69)(L55〜L69)
 
 ```ts
 export type ChatState = {
@@ -65,7 +65,7 @@ export type ChatState = {
 
 画面の状態がすべてここにあります。更新は必ず、新しいオブジェクトを作って置き換えます。
 
-[`client/src/chat/chat.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/src/chat/chat.ts#L482-L485)(L482〜L485)
+[`client/src/chat/chat.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/src/chat/chat.ts#L482-L485)(L482〜L485)
 
 ```ts
   private update(patch: Partial<ChatState>): void {
@@ -78,7 +78,7 @@ export type ChatState = {
 
 ## 結果を、型で表す
 
-[`client/src/chat/types.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/src/chat/types.ts#L71-L75)(L71〜L75)
+[`client/src/chat/types.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/src/chat/types.ts#L71-L75)(L71〜L75)
 
 ```ts
 export type Result<T> =
@@ -100,7 +100,7 @@ export type Result<T> =
 
 ボブとの会話を開き、応答を待たずにキャロルとの会話に切り替えたとします。後からボブの履歴が届いたら、キャロルの画面に表示してはいけません。
 
-[`client/src/chat/chat.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/src/chat/chat.ts#L310-L342)(L310〜L342)
+[`client/src/chat/chat.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/src/chat/chat.ts#L310-L342)(L310〜L342)
 
 ```ts
   // 会話を開く。履歴を取得する。
@@ -165,7 +165,7 @@ export type Result<T> =
 2. 配信(WebSocket)
 3. 履歴の取得
 
-[`client/src/chat/chat.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/src/chat/chat.ts#L440-L465)(L440〜L465)
+[`client/src/chat/chat.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/src/chat/chat.ts#L440-L465)(L440〜L465)
 
 ```ts
   // メッセージを合わせる(完了の応答、履歴、配信に、共通の手順)。

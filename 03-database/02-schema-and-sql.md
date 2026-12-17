@@ -1,6 +1,6 @@
 # スキーマと SQL
 
-ファイル: [`sqlstore/schema.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/schema.go)、[`store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/store.go)、[`accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/accounts.go)
+ファイル: [`sqlstore/schema.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/schema.go)、[`store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/store.go)、[`accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/accounts.go)
 
 ## 表の全体像
 
@@ -82,7 +82,7 @@ erDiagram
 
 ### UPSERT: あれば置き換える
 
-[`server/internal/adapter/sqlstore/accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/accounts.go#L161-L170)(L161〜L170)
+[`server/internal/adapter/sqlstore/accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/accounts.go#L161-L170)(L161〜L170)
 
 ```go
 // Replace は、申し込みを保管する。同じ連絡先の申し込みがあれば、資格と期限を書き換える。1つの文で行う。
@@ -101,7 +101,7 @@ ON CONFLICT (contact) DO UPDATE SET credential_digest = excluded.credential_dige
 
 ### RETURNING: 消したものを受け取る
 
-[`server/internal/adapter/sqlstore/accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/accounts.go#L254-L269)(L254〜L269)
+[`server/internal/adapter/sqlstore/accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/accounts.go#L254-L269)(L254〜L269)
 
 ```go
 // Delete は、ログイン状態を消し、消したものを返す。消した行を返す、1つの文で行う。
@@ -126,7 +126,7 @@ RETURNING mark, expires_at_ms, user_id,
 
 ### 最新の N 件を、古い順で
 
-[`server/internal/adapter/sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/store.go#L187-L216)(L187〜L216)
+[`server/internal/adapter/sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/store.go#L187-L216)(L187〜L216)
 
 ```go
 // Latest は、会話の、最新のメッセージから遡って、limit 件までを、会話の順序(古いものが先)で返す。
@@ -180,7 +180,7 @@ SELECT COALESCE(MAX(position), 0) + 1 FROM messages WHERE conversation_id = $1
 | 行ロック | `SELECT … FOR UPDATE` | 文法にない(不要) |
 | プレースホルダー | `$1` | `$1` も `?` も受け付ける |
 
-違いはこれだけに収まっています。`ON CONFLICT` も `RETURNING` も、両方で同じ文が動きます。違う2か所は [`dialect`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/dialect.go) に分けてあります。
+違いはこれだけに収まっています。`ON CONFLICT` も `RETURNING` も、両方で同じ文が動きます。違う2か所は [`dialect`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/dialect.go) に分けてあります。
 
 「文法は通るが振る舞いが違う」ものには注意が必要です。文字列の並び順、部分一致の大文字小文字、`NULL` の並び位置などは、DB によって異なることがあります。今の SQL はどれも使っておらず、使う機能(検索など)を加えるときに確かめる、と記録されています。
 

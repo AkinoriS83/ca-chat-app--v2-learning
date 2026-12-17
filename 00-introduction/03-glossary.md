@@ -46,7 +46,7 @@
 
 ## ID の読み方
 
-コメントには、根拠となる文書の ID が付いています。例として [`send_message.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/send_message.go#L81-L82) の一節を見ます。
+コメントには、根拠となる文書の ID が付いています。例として [`send_message.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/send_message.go#L81-L82) の一節を見ます。
 
 ```go
 // 6. 保管する。失敗した場合は、完了を返さず、配信を行わない(WS-27)。
@@ -56,14 +56,14 @@
 
 | 接頭辞 | 意味 | 定義している文書 |
 |---|---|---|
-| `WS-` | ウォーキングスケルトンの受け入れ基準 | [walking-skeleton.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/specs/walking-skeleton.md) |
-| `RL-` | 登録とログインの受け入れ基準 | [registration-login.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/specs/registration-login.md) |
-| `ML-` | 多言語対応の受け入れ基準 | [multilingual.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/specs/multilingual.md) |
+| `WS-` | ウォーキングスケルトンの受け入れ基準 | [walking-skeleton.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/specs/walking-skeleton.md) |
+| `RL-` | 登録とログインの受け入れ基準 | [registration-login.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/specs/registration-login.md) |
+| `ML-` | 多言語対応の受け入れ基準 | [multilingual.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/specs/multilingual.md) |
 | `WS-D`、`RL-D`、`ML-D` | 仕様の中で決めた事項(D は Decision) | 同上 |
-| `UC-` | ユースケース | [use-cases.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/use-cases.md) |
-| `R-` | 全ユースケースに共通の規則 | [use-cases.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/use-cases.md) |
-| `SEC-` `AC-` `PERF-` `OPS-` `PRV-` | 非機能要件(セキュリティ、アクセス制御、性能、運用、プライバシー) | [project-plan.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/project-plan.md) |
-| `ADR-` | 設計判断の記録 | [adr/index.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/index.md) |
-| `O-` | 観察記録の項目 | [observations.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/observations.md) |
+| `UC-` | ユースケース | [use-cases.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/use-cases.md) |
+| `R-` | 全ユースケースに共通の規則 | [use-cases.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/use-cases.md) |
+| `SEC-` `AC-` `PERF-` `OPS-` `PRV-` | 非機能要件(セキュリティ、アクセス制御、性能、運用、プライバシー) | [project-plan.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/project-plan.md) |
+| `ADR-` | 設計判断の記録 | [adr/index.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/index.md) |
+| `O-` | 観察記録の項目 | [observations.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/observations.md) |
 
 この資料では、ID だけを根拠として示すことは避け、必要な内容を本文に書いています。より深く知りたいときに ID をたどってください。

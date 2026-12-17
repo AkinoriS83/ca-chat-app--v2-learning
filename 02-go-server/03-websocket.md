@@ -1,10 +1,10 @@
 # WebSocket によるリアルタイム配信
 
-ファイル: [`httpapi/stream.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/stream.go)
+ファイル: [`httpapi/stream.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/stream.go)
 
 ## なぜ WebSocket か
 
-HTTP は、クライアントが求めてサーバーが応える仕組みです。相手からメッセージが届いたことを、サーバーのほうから知らせるには別の手段が要ります。[ADR-0005](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0005-communication.md) は次の案を比べました。
+HTTP は、クライアントが求めてサーバーが応える仕組みです。相手からメッセージが届いたことを、サーバーのほうから知らせるには別の手段が要ります。[ADR-0005](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0005-communication.md) は次の案を比べました。
 
 | 方式 | 利点 | 採らなかった理由 |
 |---|---|---|
@@ -28,7 +28,7 @@ WebSocket で操作も行うと、「どの応答がどの要求のものか」�
 
 ## 接続を扱う流れ
 
-[`server/internal/adapter/httpapi/stream.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/stream.go#L84-L153)(L84〜L153)
+[`server/internal/adapter/httpapi/stream.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/stream.go#L84-L153)(L84〜L153)
 
 ```go
 // handleStream は、配信の接続(WebSocket)を開き、接続が閉じるまで、メッセージを書き込む。
@@ -131,7 +131,7 @@ WebSocket の接続を受け付ける(`Accept`)のは、ユースケースが登
 
 配信で最も難しいのは、**受信の遅い相手**です。素直に `conn.Write` を呼ぶと、1人の回線の遅さが全員を待たせます。
 
-[`server/internal/adapter/httpapi/stream.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/stream.go#L25-L38)(L25〜L38)
+[`server/internal/adapter/httpapi/stream.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/stream.go#L25-L38)(L25〜L38)
 
 ```go
 // streamQueueSize は、端末へ届ける口が持つ、待ち行列の大きさ。
@@ -161,7 +161,7 @@ type streamSink struct {
 
 ほぼ同時に送られた2つのメッセージは、保管の順と配信の順が入れ替わることがあります。保管を終えてから配信するまでの間に、別の要求が追い越しうるからです。
 
-そこで、メッセージには保管時に決めた会話内の連番 `position` が付いています。クライアントは**届いた順ではなく `position` の順**に並べます([`merge`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/src/chat/chat.ts#L440-L465))。送信の応答、配信、履歴の3つの経路から同じメッセージが届いても、`position` で重複を除けます。
+そこで、メッセージには保管時に決めた会話内の連番 `position` が付いています。クライアントは**届いた順ではなく `position` の順**に並べます([`merge`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/src/chat/chat.ts#L440-L465))。送信の応答、配信、履歴の3つの経路から同じメッセージが届いても、`position` で重複を除けます。
 
 順序を配信の仕組みに頼らず、データに持たせる。分散した環境でも通用する、堅い方法です。
 
@@ -172,7 +172,7 @@ type streamSink struct {
 
 ## サーバーを止めるとき
 
-`http.Server.Shutdown` は、処理中の要求が終わるのを待ちますが、WebSocket に切り替わった接続は対象外です(標準ライブラリの文書に明記されています)。そのため、ハンドラーが自分で開いている接続を数え(`sync.WaitGroup`)、停止の合図(`closing` チャネル)で閉じています([`Handler.Close`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/handler.go#L101-L119))。全体の停止手順は [起動・停止・ログ](05-lifecycle-and-logging.md) で見ます。
+`http.Server.Shutdown` は、処理中の要求が終わるのを待ちますが、WebSocket に切り替わった接続は対象外です(標準ライブラリの文書に明記されています)。そのため、ハンドラーが自分で開いている接続を数え(`sync.WaitGroup`)、停止の合図(`closing` チャネル)で閉じています([`Handler.Close`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/handler.go#L101-L119))。全体の停止手順は [起動・停止・ログ](05-lifecycle-and-logging.md) で見ます。
 
 ## 現在の制約
 

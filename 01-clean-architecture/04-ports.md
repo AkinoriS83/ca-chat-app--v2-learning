@@ -1,6 +1,6 @@
 # 4. ポート
 
-パッケージ: [`usecase/inport`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/inport/inport.go)、[`usecase/outport`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/outport/outport.go)
+パッケージ: [`usecase/inport`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/inport/inport.go)、[`usecase/outport`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/outport/outport.go)
 
 ポートは、アプリの内と外の**境界**を表す定義だけのパッケージです。手順は1行もありません。
 
@@ -18,7 +18,7 @@
 
 操作ごとにインターフェイスを1つ、メソッドは `Execute` を1つだけ置きます。
 
-[`server/internal/usecase/inport/inport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/inport/inport.go#L36-L65)(L36〜L65)
+[`server/internal/usecase/inport/inport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/inport/inport.go#L36-L65)(L36〜L65)
 
 ```go
 // Login は、ログインする(UC-02)。
@@ -67,7 +67,7 @@ type ReadHistory interface {
 
 ### データ構造: 外の言葉を、素のまま受け取る
 
-[`server/internal/usecase/inport/inport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/inport/inport.go#L125-L131)(L125〜L131)
+[`server/internal/usecase/inport/inport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/inport/inport.go#L125-L131)(L125〜L131)
 
 ```go
 // SendMessageInput は、メッセージを送る操作の入力。
@@ -83,7 +83,7 @@ type SendMessageInput struct {
 
 `Caller` は、誰が呼んでいるかを示す3つの値です。
 
-[`server/internal/usecase/inport/inport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/inport/inport.go#L13-L19)(L13〜L19)
+[`server/internal/usecase/inport/inport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/inport/inport.go#L13-L19)(L13〜L19)
 
 ```go
 // Caller は、ログイン状態が要る操作を、呼び出した側。ハンドラーが、要求から取り出して、そのまま入れる。
@@ -99,7 +99,7 @@ type Caller struct {
 
 ### 結果: 見せてよいものだけを定義する
 
-[`server/internal/usecase/inport/inport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/inport/inport.go#L147-L177)(L147〜L177)
+[`server/internal/usecase/inport/inport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/inport/inport.go#L147-L177)(L147〜L177)
 
 ```go
 // ProfileOutput は、利用者のプロフィール。連絡先を、含めない(RL-28)。
@@ -143,7 +143,7 @@ type MessageOutput struct {
 
 結果には失敗も含まれます。このプロジェクトは失敗を2種類に分けました。
 
-[`server/internal/usecase/inport/inport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/inport/inport.go#L224-L228)(L224〜L228)
+[`server/internal/usecase/inport/inport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/inport/inport.go#L224-L228)(L224〜L228)
 
 ```go
 // RejectedError は、拒否を表すエラー。ユースケースが返す、これ以外のエラーは、すべて、処理の失敗である。
@@ -164,7 +164,7 @@ type RejectedError struct {
 
 11個のインターフェイスと、後で説明する「届ける口」が1つあります。代表例がログイン状態の保管です。
 
-[`server/internal/usecase/outport/outport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/outport/outport.go#L53-L63)(L53〜L63)
+[`server/internal/usecase/outport/outport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/outport/outport.go#L53-L63)(L53〜L63)
 
 ```go
 // SessionStore は、ログイン状態を保管する。
@@ -186,7 +186,7 @@ type SessionStore interface {
 
 とくに重いのが、登録の完了です。
 
-[`server/internal/usecase/outport/outport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/outport/outport.go#L31-L41)(L31〜L41)
+[`server/internal/usecase/outport/outport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/outport/outport.go#L31-L41)(L31〜L41)
 
 ```go
 // AccountStore は、利用者と、認証に必要な情報を保管する。扱うのは、登録の完了と、ログインの照合だけである。
@@ -212,7 +212,7 @@ type AccountStore interface {
 
 もし `GuidanceSender` が `SendMail(to, subject, body string)` だったらどうでしょう。「案内はメールで送る」という外側の都合が境界に漏れ、件名と本文を誰が書くのかという責務もユースケース側に移ります。実際の定義はこうです。
 
-[`server/internal/usecase/outport/outport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/outport/outport.go#L97-L106)(L97〜L106)
+[`server/internal/usecase/outport/outport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/outport/outport.go#L97-L106)(L97〜L106)
 
 ```go
 // GuidanceSender は、連絡先へ、案内を送る(ADR-0014、ADR-0018)。行き先と、文面は、アダプターが組み立てる。
@@ -243,7 +243,7 @@ type GuidanceSender interface {
 
 何にでもポートを置くわけではありません。乱数の取得は、出力ポートを介さずユースケースで直接行っています。
 
-[`server/internal/usecase/common.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/common.go#L26-L34)(L26〜L34)
+[`server/internal/usecase/common.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/common.go#L26-L34)(L26〜L34)
 
 ```go
 // 乱数の取得。暗号に使える乱数(標準ライブラリの crypto/rand)から作る。
@@ -293,7 +293,7 @@ flowchart LR
 
 ## 空のデータ構造という割り切り
 
-[`server/internal/usecase/inport/inport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/inport/inport.go#L144-L145)(L144〜L145)
+[`server/internal/usecase/inport/inport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/inport/inport.go#L144-L145)(L144〜L145)
 
 ```go
 // SweepInput は、定期的な処理の入力。項目を持たない。口のメソッドに、入力ポートの型を含めるために置く(ADR-0003)。

@@ -17,7 +17,7 @@
 ```sh
 git clone https://github.com/AkinoriS83/ca-chat-app-v2.git ca-exercise
 cd ca-exercise
-git switch -c exercise 24e8fc1
+git switch -c exercise v0.1.0
 cp .env.sample .env
 sh scripts/new-pg-password.sh "$HOME/.config/ca-chat-app-v2/pg-password"   # 既に作ってあれば、不要(失敗するだけで、上書きはしない)
 ```

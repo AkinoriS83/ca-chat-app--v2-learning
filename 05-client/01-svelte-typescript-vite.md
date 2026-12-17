@@ -1,6 +1,6 @@
 # Svelte・TypeScript・Vite
 
-ディレクトリ: [`client/`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/24e8fc1/client)、決定は [ADR-0004](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0004-client.md)
+ディレクトリ: [`client/`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/v0.1.0/client)、決定は [ADR-0004](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0004-client.md)
 
 ## 構成
 
@@ -28,7 +28,7 @@ SvelteKit(サーバー側の描画や経路を備えた上位のフレームワ�
 
 `.svelte` ファイルは、スクリプト・マークアップ・スタイルを1つにまとめたものです。
 
-[`client/src/ui/Composer.svelte`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/src/ui/Composer.svelte#L1-L34)(L1〜L34)
+[`client/src/ui/Composer.svelte`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/src/ui/Composer.svelte#L1-L34)(L1〜L34)
 
 ```svelte
 <script lang="ts">
@@ -77,13 +77,13 @@ SvelteKit(サーバー側の描画や経路を備えた上位のフレームワ�
 | `onsubmit={submit}` | イベントの処理 |
 | `{#if …}`、`{#each … as x (key)}`、`{#key …}` | 条件、繰り返し、作り直し |
 
-`$` で始まるものは **runes** と呼ばれる、Svelte 5 の書き方です。以前の版の `export let` や `$:` とは違います。古い記事や AI の生成するコードには旧い書き方が混じるので、[`svelte.config.js`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/svelte.config.js) で `runes: true` を指定し、旧い書き方をエラーにしています。
+`$` で始まるものは **runes** と呼ばれる、Svelte 5 の書き方です。以前の版の `export let` や `$:` とは違います。古い記事や AI の生成するコードには旧い書き方が混じるので、[`svelte.config.js`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/svelte.config.js) で `runes: true` を指定し、旧い書き方をエラーにしています。
 
 ### 状態と結び付ける
 
 アプリの状態は、Svelte の外にある `Chat` クラスが持ちます。それを画面につなぐのが次の箇所です。
 
-[`client/src/ui/App.svelte`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/src/ui/App.svelte#L22-L41)(L22〜L41)
+[`client/src/ui/App.svelte`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/src/ui/App.svelte#L22-L41)(L22〜L41)
 
 ```svelte
   // 状態は、変わるたびに、新しい値として受け取る。
@@ -135,7 +135,7 @@ E2E テストが `getByRole` や `getByLabel` で要素を探すので、これ�
 
 ## TypeScript の設定
 
-[`client/tsconfig.json`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/tsconfig.json#L1-L16)(L1〜L16)
+[`client/tsconfig.json`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/tsconfig.json#L1-L16)(L1〜L16)
 
 ```json
 {
@@ -164,7 +164,7 @@ E2E テストが `getByRole` や `getByLabel` で要素を探すので、これ�
 
 `fetch` で受け取った JSON は、型が付いていても中身の保証がありません。`as Message` と書けば、検査を黙らせるだけです。このプロジェクトは、実行時に形を確かめる関数(型ガード)を書いています。
 
-[`client/src/api/transport.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/src/api/transport.ts#L16-L43)(L16〜L43)
+[`client/src/api/transport.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/src/api/transport.ts#L16-L43)(L16〜L43)
 
 ```ts
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -201,7 +201,7 @@ function isMessage(value: unknown): value is Message {
 
 ## Vite と依存物の固定
 
-[`client/vite.config.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/vite.config.ts#L1-L11)(L1〜L11)
+[`client/vite.config.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/vite.config.ts#L1-L11)(L1〜L11)
 
 ```ts
 import { svelte } from '@sveltejs/vite-plugin-svelte';

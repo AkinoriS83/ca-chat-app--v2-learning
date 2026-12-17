@@ -1,6 +1,6 @@
 # 6. 入力側アダプター
 
-パッケージ: [`adapter/httpapi`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/24e8fc1/server/internal/adapter/httpapi)、[`adapter/interval`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/interval/interval.go)
+パッケージ: [`adapter/httpapi`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/v0.1.0/server/internal/adapter/httpapi)、[`adapter/interval`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/interval/interval.go)
 
 入力側アダプターは、外の世界の出来事を、入力ポートの呼び出しに変換します。このプロジェクトには2つあります。
 
@@ -15,7 +15,7 @@ HTTP や WebSocket の技術そのものは [HTTP サーバー](../02-go-server/
 
 どのハンドラーも、同じ4つの段階で書かれています。
 
-[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/operations.go#L256-L282)(L256〜L282)
+[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/operations.go#L256-L282)(L256〜L282)
 
 ```go
 // handleSendMessage は、メッセージを送る。成功の応答は、保管を終えた後の、送信の完了を表す(WS-01)。
@@ -67,7 +67,7 @@ func (h *Handler) handleSendMessage(w http.ResponseWriter, r *http.Request) {
 
 判定しない徹底ぶりが分かるのが、表示言語の受け取りです。
 
-[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/operations.go#L76-L100)(L76〜L100)
+[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/operations.go#L76-L100)(L76〜L100)
 
 ```go
 // handleRequestRegistration は、登録の申し込みを受け付ける。
@@ -101,7 +101,7 @@ func (h *Handler) handleRequestRegistration(w http.ResponseWriter, r *http.Reque
 
 ## 呼び出した側の取り出し
 
-[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/operations.go#L21-L43)(L21〜L43)
+[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/operations.go#L21-L43)(L21〜L43)
 
 ```go
 // source は、送信元を返す。接続の相手のアドレスから、ポートの番号を除いたものである。
@@ -133,7 +133,7 @@ Cookie の名前、ヘッダーの名前、IP アドレスの取り出し方。H
 
 だから、WebSocket の接続でも同じユースケースが使えます。ブラウザは WebSocket の要求に独自のヘッダーを付けられないので、見分ける値をクエリ文字列から取り出しますが、違いはこの1つの関数で吸収されます。
 
-[`server/internal/adapter/httpapi/stream.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/stream.go#L20-L23)(L20〜L23)
+[`server/internal/adapter/httpapi/stream.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/stream.go#L20-L23)(L20〜L23)
 
 ```go
 // streamCaller は、配信の接続の要求から、呼び出した側を取り出す。
@@ -146,7 +146,7 @@ func streamCaller(r *http.Request) inport.Caller {
 
 アプリの言葉(`Reason`)から HTTP の言葉(状態コードと符号)への対応は、1つの関数に集約されています。
 
-[`server/internal/adapter/httpapi/response.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/response.go#L32-L66)(L32〜L66)
+[`server/internal/adapter/httpapi/response.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/response.go#L32-L66)(L32〜L66)
 
 ```go
 // rejection は、拒否の理由を、状態コードと、符号に対応させる。対応は、この関数だけに置く。
@@ -201,7 +201,7 @@ func rejection(reason inport.Reason) (status int, code string) {
 
 ## エラーの出口も1つ
 
-[`server/internal/adapter/httpapi/response.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/response.go#L177-L199)(L177〜L199)
+[`server/internal/adapter/httpapi/response.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/response.go#L177-L199)(L177〜L199)
 
 ```go
 // writeUseCaseError は、ユースケースが返したエラーを、応答に直す。
@@ -236,9 +236,9 @@ func (h *Handler) writeUseCaseError(w http.ResponseWriter, r *http.Request, rout
 
 ## 受け取るものは、すべて入力ポートの型
 
-ハンドラーが必要とする部品は、[`Config`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/handler.go#L19-L38) で受け取ります。
+ハンドラーが必要とする部品は、[`Config`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/handler.go#L19-L38) で受け取ります。
 
-[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/handler.go#L19-L38)(L19〜L38)
+[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/handler.go#L19-L38)(L19〜L38)
 
 ```go
 // Config は、ハンドラーが、組み立てから受け取るもの。
@@ -274,7 +274,7 @@ type Config struct {
 
 配信だけは、入力側アダプターが**実装する側**になります。
 
-[`server/internal/adapter/httpapi/stream.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/stream.go#L50-L79)(L50〜L79)
+[`server/internal/adapter/httpapi/stream.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/stream.go#L50-L79)(L50〜L79)
 
 ```go
 // Deliver は、メッセージを、待ち行列に入れる。待たない。
@@ -309,11 +309,11 @@ func (s *streamSink) Notify(n inport.Notice) {
 }
 ```
 
-`Deliver` は決して待ちません。待ち行列がいっぱいなら、待つ代わりにその接続への配信をやめます。「呼び出した側を待たせない」という入力ポートの約束([`DeliverySink`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/inport/inport.go#L187-L192) のコメント)を果たすためです。遅い端末が1つあるだけで送信者の応答まで遅くなる、という事態を防いでいます。
+`Deliver` は決して待ちません。待ち行列がいっぱいなら、待つ代わりにその接続への配信をやめます。「呼び出した側を待たせない」という入力ポートの約束([`DeliverySink`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/inport/inport.go#L187-L192) のコメント)を果たすためです。遅い端末が1つあるだけで送信者の応答まで遅くなる、という事態を防いでいます。
 
 ## もう1つの入力側: 時間
 
-[`server/internal/adapter/interval/interval.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/interval/interval.go#L21-L37)(L21〜L37)
+[`server/internal/adapter/interval/interval.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/interval/interval.go#L21-L37)(L21〜L37)
 
 ```go
 // Run は、ctx が終わるまで、period ごとに、sweep を呼ぶ。
@@ -339,7 +339,7 @@ func Run(ctx context.Context, sweep inport.Sweep, period time.Duration, logger *
 
 サーバーから見れば、ブラウザも、1分ごとに動くタイマーも、「要求を出してくる外側の存在」という点で同じです。どちらも入力ポートを呼ぶだけで、何をするかは知りません。`interval` は「何が期限切れか」も「消した後に誰へ知らせるか」も知りません。
 
-検討した別案と、採らなかった理由も記録されています([O-9](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/observations.md))。
+検討した別案と、採らなかった理由も記録されています([O-9](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/observations.md))。
 
 | 案 | 採らない理由 |
 |---|---|

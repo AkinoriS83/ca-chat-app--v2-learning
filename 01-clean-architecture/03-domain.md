@@ -1,6 +1,6 @@
 # 3. ドメイン
 
-パッケージ: [`server/internal/domain`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/24e8fc1/server/internal/domain)
+パッケージ: [`server/internal/domain`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/v0.1.0/server/internal/domain)
 
 ドメインは一番内側の層です。利用者、会話、メッセージという概念と、それらが**どんな操作から見ても常に満たす規則**を置きます。
 
@@ -16,24 +16,24 @@
 
 | ファイル | 置いてあるもの |
 |---|---|
-| [`user.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/user.go) | `UserID`、`User`(プロフィール)、`Account`(認証情報つき)、`SecretHash` |
-| [`input.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/input.go) | `Contact`、`Handle`、`DisplayName`、`Secret` と、それぞれの検証 |
-| [`body.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/body.go) | メッセージの本文 `Body` と検証 |
-| [`pair.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/pair.go) | 1on1 会話の2人 `Pair` |
-| [`message.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/message.go) | 保管前の `Draft`、保管後の `Message` |
-| [`sendid.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/sendid.go) | 送信の識別子(冪等キー)`SendID` |
-| [`credential.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/credential.go) | 資格、申し込み、ログイン状態と有効期限 |
-| [`ratelimit.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/ratelimit.go) | レート制限の値 |
-| [`language.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/language.go) | 対応する言語 |
+| [`user.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/user.go) | `UserID`、`User`(プロフィール)、`Account`(認証情報つき)、`SecretHash` |
+| [`input.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/input.go) | `Contact`、`Handle`、`DisplayName`、`Secret` と、それぞれの検証 |
+| [`body.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/body.go) | メッセージの本文 `Body` と検証 |
+| [`pair.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/pair.go) | 1on1 会話の2人 `Pair` |
+| [`message.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/message.go) | 保管前の `Draft`、保管後の `Message` |
+| [`sendid.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/sendid.go) | 送信の識別子(冪等キー)`SendID` |
+| [`credential.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/credential.go) | 資格、申し込み、ログイン状態と有効期限 |
+| [`ratelimit.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/ratelimit.go) | レート制限の値 |
+| [`language.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/language.go) | 対応する言語 |
 
 ## 手法1: 不正な値を、型で締め出す
 
-最小の例が [`pair.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/pair.go) です。1on1 会話には、2つの規則があります。
+最小の例が [`pair.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/pair.go) です。1on1 会話には、2つの規則があります。
 
 - 自分自身とは会話できない。
 - 同じ2人の会話は1つだけ。「アリスとボブ」も「ボブとアリス」も同じ会話である。
 
-[`server/internal/domain/pair.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/pair.go#L5-L25)(L5〜L25)
+[`server/internal/domain/pair.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/pair.go#L5-L25)(L5〜L25)
 
 ```go
 // ErrSelfPair は、自分自身を、1on1会話の相手にしようとした(WS-07)。
@@ -73,7 +73,7 @@ func NewPair(a, b UserID) (Pair, error) {
 
 「検証関数」を別に用意すると、呼び忘れが起きます。このプロジェクトでは、検証を通らないと型の値が手に入りません。
 
-[`server/internal/domain/input.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/input.go#L69-L94)(L69〜L94)
+[`server/internal/domain/input.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/input.go#L71-L96)(L71〜L96)
 
 ```go
 // Handle は、検証を通った識別名。英字の大文字を、小文字に揃えた形で持つ。
@@ -118,7 +118,7 @@ func (h Handle) String() string { return h.value }
 
 本文の検証は、拒否の理由を区別します。複数の理由に当てはまるとき、どれを返すかまで決めてあります。
 
-[`server/internal/domain/body.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/body.go#L25-L55)(L25〜L55)
+[`server/internal/domain/body.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/body.go#L25-L55)(L25〜L55)
 
 ```go
 // NewBody は、改行を揃えて、検証する(WS-D4)。
@@ -164,7 +164,7 @@ func NewBody(raw string) (Body, error) {
 
 このプロジェクトの答えは「しない」です。再現のための関数が別に用意されています。
 
-[`server/internal/domain/body.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/body.go#L57-L63)(L57〜L63)
+[`server/internal/domain/body.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/body.go#L57-L63)(L57〜L63)
 
 ```go
 // RestoreBody は、保管した値から、本文を再現する。検証を、やり直さない。
@@ -184,15 +184,20 @@ func (b Body) String() string { return b.text }
 
 パスワードを表す `Secret` には、`String()` メソッドがありません。
 
-[`server/internal/domain/input.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/input.go#L133-L155)(L133〜L155)
+[`server/internal/domain/input.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/input.go#L135-L165)(L135〜L165)
 
 ```go
 // Secret は、検証を通った秘密。揃えない。
 //
-// 文字列に直す操作を、String としないのは、ログと、書式の指定に、誤って渡した場合に、中身が現れないようにするためである(RL-26)。
+// 中身を取り出す操作は、Reveal だけである。ログと、書式の指定に、誤って渡した場合は、Format が、決まった文字列を書く(RL-26)。
+// Format がなければ、fmt と slog は、公開しない項目の中身を、そのまま書く。
+// ほかの構造体の、公開しない項目に入れて、その構造体ごと渡した場合は、Format が呼ばれず、中身が現れる。
 type Secret struct {
 	value string
 }
+
+// maskedSecret は、秘密の代わりに書く文字列。
+const maskedSecret = "(秘密)"
 
 // NewSecret は、検証する(RL-D3)。
 func NewSecret(raw string) (Secret, error) {
@@ -210,13 +215,18 @@ func NewSecret(raw string) (Secret, error) {
 
 // Reveal は、秘密を、文字列で返す。使うのは、秘密のアダプターの、変換だけである。
 func (s Secret) Reveal() string { return s.value }
+
+// Format は、どの書式でも、中身ではなく、決まった文字列を書く(fmt.Formatter の実装)。
+func (s Secret) Format(f fmt.State, _ rune) { _, _ = io.WriteString(f, maskedSecret) }
 ```
 
 Go の `fmt` やログのライブラリは、`String()` を持つ値を見つけると自動で呼びます。取り出す操作の名前を `Reveal`(明かす)にしておけば、自動では呼ばれず、コードに書いたときも「危ないことをしている」と目に留まります。秘密を使っている場所を検索するのも簡単です。
 
+最後の `Format` は、`String()` を付けないだけでは防げなかったために加えたものです。次に、その経緯を述べます。
+
 ### 落とし穴: String() を付けないだけでは、防げない
 
-上のコメントは「ログと、書式の指定に、誤って渡した場合に、中身が現れない」と述べています。ところが、実際に動かすと中身が出ました。
+多言語対応の完了時点(コミット `24e8fc1`)の `Secret` には、`Format` がありませんでした。コメントは「文字列に直す操作を、String としないのは、ログと、書式の指定に、誤って渡した場合に、中身が現れないようにするためである」と述べていました。ところが、実際に動かすと中身が出ました。
 
 ```console
 fmt.Printf("%v", secret)
@@ -235,14 +245,9 @@ Go の `fmt` は、`String()` がない構造体を見つけると、**非公開
 | `%#v` | 漏れる | 漏れる(`GoString()` も要る) | 防げる |
 | `%d`(誤った書式) | 漏れる | **漏れる** | 防げる |
 
-`fmt.Formatter` インターフェイスの `Format` は、どの書式でも呼ばれます。
+`fmt.Formatter` インターフェイスの `Format` は、どの書式でも呼ばれます。上の抜粋の最後の `Format` が、それです。
 
-```go
-// Format は、どの書式でも、中身ではなく、決まった文字列を書く(fmt.Formatter の実装)。
-func (s Secret) Format(f fmt.State, _ rune) { _, _ = io.WriteString(f, "(秘密)") }
-```
-
-この資料を作る過程で見つかった問題で、プロジェクトの本体では、`Secret` と、次に述べる `Credential` の両方に `Format` が加えられました(2026-12-17)。この資料が基準にするコミットより後の変更なので、上の抜粋とリンク先は、修正前の姿です。
+この資料を作る過程で見つかった問題で、[コミット `a226c65`](https://github.com/AkinoriS83/ca-chat-app-v2/commit/a226c65) で、`Secret` と、次に述べる `Credential` の両方に `Format` が加えられました(2026-12-17)。この資料が基準にする `v0.1.0` は、この修正を含みます。
 
 学べることが2つあります。
 
@@ -253,13 +258,13 @@ func (s Secret) Format(f fmt.State, _ rune) { _, _ = io.WriteString(f, "(秘密)
 
 ### トークンと、その変換後の値を、別の型にする
 
-`Credential`(セッショントークン)も同じ作りです。[`credential.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/credential.go#L18-L53) では、トークンと、それを SHA-256 で変換した `CredentialDigest` を別の型にしています。保管の出力ポートは `CredentialDigest` しか受け取らないので、**生のトークンを DB に保存するコードは、型が合わず書けません**。
+`Credential`(セッショントークン)も同じ作りです。[`credential.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/credential.go#L20-L62) では、トークンと、それを SHA-256 で変換した `CredentialDigest` を別の型にしています。保管の出力ポートは `CredentialDigest` しか受け取らないので、**生のトークンを DB に保存するコードは、型が合わず書けません**。
 
 ## 手法5: 閉じた選択肢を型で表す
 
 対応言語は日本語と英語の2つです。Go には他の言語のような列挙型がないので、非公開フィールドを持つ構造体で表しています。
 
-[`server/internal/domain/language.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/language.go#L7-L27)(L7〜L27)
+[`server/internal/domain/language.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/language.go#L7-L27)(L7〜L27)
 
 ```go
 type Language struct {
@@ -291,7 +296,7 @@ func ParseLanguage(value string) (Language, bool) {
 
 ## 手法6: 時刻と乱数を、外から受け取る
 
-[`server/internal/domain/credential.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/credential.go#L76-L84)(L76〜L84)
+[`server/internal/domain/credential.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/credential.go#L85-L93)(L85〜L93)
 
 ```go
 // Session は、ログイン状態。
@@ -313,9 +318,9 @@ func (s Session) ValidAt(t time.Time) bool { return t.Before(s.ExpiresAt) }
 
 すべてがきれいに分類できるわけではありません。実際に迷った例が記録に残っています。
 
-**レート制限の値(`LimitLoginFailurePerContact` など)。** 「ログインの失敗は15分に10回まで」はどの操作に当てるかという話なので、ユースケースに置きたくなります。しかし出力ポートの `RateLimiter` がこの型を使い、出力ポートはユースケースを `import` できません。結果としてドメインに置かれました([O-10](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/observations.md))。
+**レート制限の値(`LimitLoginFailurePerContact` など)。** 「ログインの失敗は15分に10回まで」はどの操作に当てるかという話なので、ユースケースに置きたくなります。しかし出力ポートの `RateLimiter` がこの型を使い、出力ポートはユースケースを `import` できません。結果としてドメインに置かれました([O-10](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/observations.md))。
 
-**メッセージの位置と送信日時。** 「会話ごとに1から始まる連番」という規則はドメインの概念に見えますが、採番は書き込みと切り離せません。そこで規則を**出力ポートの約束**として書き、採番は保管アダプターが行う、と分けています([O-4](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/observations.md))。
+**メッセージの位置と送信日時。** 「会話ごとに1から始まる連番」という規則はドメインの概念に見えますが、採番は書き込みと切り離せません。そこで規則を**出力ポートの約束**として書き、採番は保管アダプターが行う、と分けています([O-4](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/observations.md))。
 
 原則から機械的に答えが出ない場面では、理由を書き残して決める。それが現実的な進め方です。
 

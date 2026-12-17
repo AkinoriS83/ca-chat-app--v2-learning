@@ -1,10 +1,10 @@
 # 12. コストと教訓
 
-Clean Architecture の解説は、利点ばかりを語りがちです。このプロジェクトには、開発中に起きた**妨げ**と**助け**をその都度書き留めた[観察記録](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/observations.md)があります。それを材料に、コストを正面から見ます。
+Clean Architecture の解説は、利点ばかりを語りがちです。このプロジェクトには、開発中に起きた**妨げ**と**助け**をその都度書き留めた[観察記録](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/observations.md)があります。それを材料に、コストを正面から見ます。
 
 ## 数えられるコスト
 
-2026-12-17 時点の境界要素の数です([完了時の記録](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/completion-records.md))。
+2026-12-17 時点の境界要素の数です([完了時の記録](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/completion-records.md))。
 
 | 種類 | 数 |
 |---|---|
@@ -20,7 +20,7 @@ Clean Architecture の解説は、利点ばかりを語りがちです。この�
 
 ## 項目を1つ通すのに、何ファイル直すか
 
-層をまたぐ変更のコストを測れる、ちょうどよい事例があります。多言語対応で、登録の申し込みに「表示言語」という項目を1つ加えました([O-14](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/observations.md))。
+層をまたぐ変更のコストを測れる、ちょうどよい事例があります。多言語対応で、登録の申し込みに「表示言語」という項目を1つ加えました([O-14](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/observations.md))。
 
 | 層 | 直したこと |
 |---|---|
@@ -126,7 +126,7 @@ Clean Architecture の解説は、利点ばかりを語りがちです。この�
 
 - **比較対象がない。** 同じアプリを層なしで作ったわけではないので、「速かった」「安かった」とは言えません。プロジェクト自身も、仮説の採否は判定しないとしています。
 - **規模が小さい。** 開発者1人と AI で、スライスは3つ。大きなチームで起きる問題は現れていません。
-- **記録の多くを AI が書いている。** AI 自身の作業の妨げが、妨げとして認識されていない可能性を、記録の方針([ADR-0010](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0010-observation-record.md))自体が指摘しています。
+- **記録の多くを AI が書いている。** AI 自身の作業の妨げが、妨げとして認識されていない可能性を、記録の方針([ADR-0010](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0010-observation-record.md))自体が指摘しています。
 
 ## まとめ
 

@@ -19,7 +19,7 @@ Clean Architecture の利点として「テストしやすさ」がよく挙げ�
 
 ## ドメイン: 準備がゼロ
 
-[`server/internal/domain/credential_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/credential_test.go#L54-L73)(L54〜L73)
+[`server/internal/domain/credential_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/credential_test.go#L60-L79)(L60〜L79)
 
 ```go
 // RL-08、RL-17: 有効期限の境界。期限の時刻ちょうどは、無効である。
@@ -48,9 +48,9 @@ func TestValidAt(t *testing.T) {
 
 ## ユースケース: 「しなかったこと」を確かめる
 
-出力ポートの偽の実装は [`fakes_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/fakes_test.go) に手書きされています。中身は map と、呼ばれた順の記録です。
+出力ポートの偽の実装は [`fakes_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/fakes_test.go) に手書きされています。中身は map と、呼ばれた順の記録です。
 
-[`server/internal/usecase/send_message_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/send_message_test.go#L57-L68)(L57〜L68)
+[`server/internal/usecase/send_message_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/send_message_test.go#L57-L68)(L57〜L68)
 
 ```go
 // WS-01、WS-27: 保管に失敗した場合は、完了を返さず、配信を行わない。
@@ -71,7 +71,7 @@ func TestSendMessage_SaveFailure(t *testing.T) {
 
 ### 呼び出しの順序を確かめる
 
-[`server/internal/usecase/session_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/session_test.go#L26-L37)(L26〜L37)
+[`server/internal/usecase/session_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/session_test.go#L26-L37)(L26〜L37)
 
 ```go
 func TestLogin_Success(t *testing.T) {
@@ -94,7 +94,7 @@ func TestLogin_Success(t *testing.T) {
 
 ### 隙間を突くテスト
 
-[`server/internal/usecase/subscribe_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/subscribe_test.go#L144-L159)(L144〜L159)
+[`server/internal/usecase/subscribe_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/subscribe_test.go#L144-L159)(L144〜L159)
 
 ```go
 // RL-18: 決定と、登録の間に、無効にされた場合は、登録を解除して、拒否する。口を、残さない。
@@ -135,7 +135,7 @@ import (
 
 ユースケースの偽物を、値を返すだけの数行で書けます。
 
-[`server/internal/adapter/httpapi/fakes_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/fakes_test.go#L62-L71)(L62〜L71)
+[`server/internal/adapter/httpapi/fakes_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/fakes_test.go#L62-L71)(L62〜L71)
 
 ```go
 type fakeLogin struct {
@@ -152,13 +152,13 @@ func (f *fakeLogin) Execute(_ context.Context, in inport.LoginInput) (inport.Log
 
 だから、ハンドラーだけの問いに集中できます。「JSON に `body` がなければ 400 か」「`ReasonHandleTaken` は 409 になるか」「拒否されたとき、ユースケースが本当に呼ばれていないか」。
 
-[O-3](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/observations.md) の設計変更で入力ポートを独立させた効果が、ここに現れています。変更前の設計では、ハンドラーを試すのにユースケースを組み立てる必要があり、そのために出力ポートの偽物もすべて要りました。
+[O-3](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/observations.md) の設計変更で入力ポートを独立させた効果が、ここに現れています。変更前の設計では、ハンドラーを試すのにユースケースを組み立てる必要があり、そのために出力ポートの偽物もすべて要りました。
 
 ## 保管アダプター: 契約を、本物で確かめる
 
 出力ポートの[コメントに書かれた約束](04-ports.md#契約はシグネチャだけでは表せない)は、ここで確かめます。偽物は使いません。SQL の正しさは DB に聞くしかないからです。
 
-[`server/internal/adapter/sqlstore/accounts_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/accounts_test.go#L105-L127)(L105〜L127)
+[`server/internal/adapter/sqlstore/accounts_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/accounts_test.go#L105-L127)(L105〜L127)
 
 ```go
 // RL-07: 識別名が使われている場合は、作らず、申し込みを残す。別の識別名で、同じ申し込みのまま、完了できる。
@@ -201,7 +201,7 @@ func TestRegister_HandleTakenKeepsApplication(t *testing.T) {
 
 ## 通しのテスト: つなぎ目を確かめる
 
-[`cmd/server`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/24e8fc1/server/cmd/server) のテストは、本番と同じ `build` 関数で全部品を組み立てます。時計と DB の種類だけが違います。
+[`cmd/server`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/v0.1.0/server/cmd/server) のテストは、本番と同じ `build` 関数で全部品を組み立てます。時計と DB の種類だけが違います。
 
 ここで確かめるのは、単体では見えないものです。登録からログイン、送信、配信までが通ること。ログのどこにもパスワードやトークンが出ないこと。ログアウトすると別のタブに知らせが届くこと。
 

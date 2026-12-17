@@ -16,7 +16,7 @@
 
 この段階で、層の分割、構造の検査、テスト、CI、開発環境のすべてを通しています。難しい問題(WebSocket と層の関係、同時書き込み)に、機能が少ないうちに取り組めます。
 
-仮実装は仕様に**仮だと明記**され、次のスライスですべて置き換えられました。構造が先に決まっていたので、置き換えで変わったのは「操作している利用者をどう決めるか」の部分が中心で、メッセージの保管の出力ポートは変わっていません([完了時の記録](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/completion-records.md))。
+仮実装は仕様に**仮だと明記**され、次のスライスですべて置き換えられました。構造が先に決まっていたので、置き換えで変わったのは「操作している利用者をどう決めるか」の部分が中心で、メッセージの保管の出力ポートは変わっていません([完了時の記録](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/completion-records.md))。
 
 ## 1スライスの流れ
 
@@ -37,9 +37,9 @@ flowchart LR
 
 | ファイル | 役割 |
 |---|---|
-| [`CLAUDE.md`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/CLAUDE.md) | どの作業にも要る、常設の指示 |
-| [`.claude/rules/`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/24e8fc1/.claude/rules) | 仕様、ADR、詳細設計を書くときの指示 |
-| [`.claude/skills/slice/`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/.claude/skills/slice/SKILL.md) | 工程ごとの手順。`/slice implement` のように呼ぶ |
+| [`CLAUDE.md`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/CLAUDE.md) | どの作業にも要る、常設の指示 |
+| [`.claude/rules/`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/v0.1.0/.claude/rules) | 仕様、ADR、詳細設計を書くときの指示 |
+| [`.claude/skills/slice/`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/.claude/skills/slice/SKILL.md) | 工程ごとの手順。`/slice implement` のように呼ぶ |
 
 AI を使う開発者にとって、参考になる工夫を挙げます。
 

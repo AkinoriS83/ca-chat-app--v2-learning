@@ -4,12 +4,12 @@
 
 | パッケージ | 果たす出力ポート | 使う技術 | テスト以外の行数 |
 |---|---|---|---|
-| [`sqlstore`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/24e8fc1/server/internal/adapter/sqlstore) | `UserDirectory`、`AccountStore`、`ApplicationStore`、`SessionStore`、`MessageStore` | PostgreSQL、SQLite | 約910(`sqldb` を含む) |
-| [`argon2hasher`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/argon2hasher/argon2hasher.go) | `SecretHasher`、`HashSlot` | Argon2id | 143 |
-| [`fileguidance`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/24e8fc1/server/internal/adapter/fileguidance) | `GuidanceSender` | ファイル、`text/template` | 193 |
-| [`memratelimit`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/memratelimit/memratelimit.go) | `RateLimiter` | メモリ(map と Mutex) | 113 |
-| [`memdelivery`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/memdelivery/memdelivery.go) | `DeliveryRegistry` | メモリ(map と RWMutex) | 120 |
-| [`slogevents`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/slogevents/slogevents.go) | `EventRecorder` | `log/slog` | 63 |
+| [`sqlstore`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/v0.1.0/server/internal/adapter/sqlstore) | `UserDirectory`、`AccountStore`、`ApplicationStore`、`SessionStore`、`MessageStore` | PostgreSQL、SQLite | 約910(`sqldb` を含む) |
+| [`argon2hasher`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/argon2hasher/argon2hasher.go) | `SecretHasher`、`HashSlot` | Argon2id | 143 |
+| [`fileguidance`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/v0.1.0/server/internal/adapter/fileguidance) | `GuidanceSender` | ファイル、`text/template` | 193 |
+| [`memratelimit`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/memratelimit/memratelimit.go) | `RateLimiter` | メモリ(map と Mutex) | 113 |
+| [`memdelivery`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/memdelivery/memdelivery.go) | `DeliveryRegistry` | メモリ(map と RWMutex) | 120 |
+| [`slogevents`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/slogevents/slogevents.go) | `EventRecorder` | `log/slog` | 63 |
 
 名前の付け方に注目してください。`memratelimit` は「**メモリ**で実装したレート制限」です。パッケージ名が技術を名乗るのは、そこが詳細の置き場だからです。対する出力ポートは `RateLimiter` で、技術の名前がありません。
 
@@ -19,7 +19,7 @@
 
 アダプターが守る最も大切な約束は、**業務の判定をしない**ことです。典型がセッションの検索です。
 
-[`server/internal/adapter/sqlstore/accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/accounts.go#L237-L252)(L237〜L252)
+[`server/internal/adapter/sqlstore/accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/accounts.go#L237-L252)(L237〜L252)
 
 ```go
 // Find は、変換した資格が一致するログイン状態を引く。有効期限を、判定しない。
@@ -54,7 +54,7 @@ SQL に書いたほうが効率的に見えるかもしれません。しかし�
 
 `sqlstore` は5つの出力ポートを実装しますが、1つの大きな型ではなく、5つの小さな型に分かれています。
 
-[`server/internal/adapter/sqlstore/accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/accounts.go#L16-L24)(L16〜L24)
+[`server/internal/adapter/sqlstore/accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/accounts.go#L16-L24)(L16〜L24)
 
 ```go
 // Users は、outport.UserDirectory の実装。
@@ -68,7 +68,7 @@ var _ outport.UserDirectory = Users{}
 func (s *Store) Users() Users { return Users{db: s.db} }
 ```
 
-これは失敗から学んだ形です。最初は `Store` という1つの型で5つすべてを実装する設計でした。ところが `UserDirectory.Find`、`ApplicationStore.Find`、`SessionStore.Find` は名前が同じで引数と戻り値が違います。Go では1つの型に同名のメソッドを2つ定義できないので、書けませんでした([O-11](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/observations.md))。
+これは失敗から学んだ形です。最初は `Store` という1つの型で5つすべてを実装する設計でした。ところが `UserDirectory.Find`、`ApplicationStore.Find`、`SessionStore.Find` は名前が同じで引数と戻り値が違います。Go では1つの型に同名のメソッドを2つ定義できないので、書けませんでした([O-11](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/observations.md))。
 
 このとき「出力ポートのメソッド名を `FindApplication` に変える」という解決もありえました。採らなかったのは、**外側の事情で内側の契約を変える**ことになるからです。境界を動かさず、アダプターの側で解決しました。
 
@@ -76,7 +76,7 @@ func (s *Store) Users() Users { return Users{db: s.db} }
 
 ## ドメインの型を、分解して組み立て直す
 
-[`server/internal/adapter/sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/store.go#L218-L242)(L218〜L242)
+[`server/internal/adapter/sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/store.go#L218-L242)(L218〜L242)
 
 ```go
 // messageRow は、保管した1件のメッセージの、列の値。
@@ -114,7 +114,7 @@ func (r messageRow) restore() (domain.Message, error) {
 
 `sqlstore` は PostgreSQL と SQLite の両方を扱います。ほとんどの SQL は共通で、違うのは2か所だけです。その2か所を、パッケージの中の**非公開**インターフェイスに閉じ込めています。
 
-[`server/internal/adapter/sqlstore/dialect.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/dialect.go#L10-L22)(L10〜L22)
+[`server/internal/adapter/sqlstore/dialect.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/dialect.go#L10-L22)(L10〜L22)
 
 ```go
 // dialect は、保管先によって、文を変える必要がある操作(ADR-0016)。
@@ -132,7 +132,7 @@ type dialect interface {
 }
 ```
 
-[`server/internal/adapter/sqlstore/dialect.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/dialect.go#L38-L58)(L38〜L58)
+[`server/internal/adapter/sqlstore/dialect.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/dialect.go#L38-L58)(L38〜L58)
 
 ```go
 // PostgreSQL は、書き込みを、並行して行うため、会話の行を、ロックして引く。
@@ -162,13 +162,13 @@ func (sqliteDialect) conversationForSave(ctx context.Context, tx *sqldb.Tx, low,
 
 この `dialect` は、**層の境界のインターフェイスではない**ことにも気を付けてください。依存性逆転のためのものではなく、アダプターの中だけで使うポリモーフィズムの道具です。外からは見えません。インターフェイスがあるからといって、そこが境界とは限らないのです。
 
-> **経緯:** もともとは DB ごとに1つずつ、合計2つのアダプターがありました。1つのスライスを作り終えた時点で、約560行がほぼ丸ごと重複していると分かり、統合しました。変更はアダプターと組み立ての中に閉じ、ユースケースは無傷でした([ADR-0016](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0016-store-adapter-composition.md)、[O-12](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/observations.md))。
+> **経緯:** もともとは DB ごとに1つずつ、合計2つのアダプターがありました。1つのスライスを作り終えた時点で、約560行がほぼ丸ごと重複していると分かり、統合しました。変更はアダプターと組み立ての中に閉じ、ユースケースは無傷でした([ADR-0016](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0016-store-adapter-composition.md)、[O-12](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/observations.md))。
 
 ## 外側の詳細を、外側で決める
 
 案内を書き出すアダプターは、登録リンクの形を自分で組み立てます。
 
-[`server/internal/adapter/fileguidance/fileguidance.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/fileguidance/fileguidance.go#L45-L58)(L45〜L58)
+[`server/internal/adapter/fileguidance/fileguidance.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/fileguidance/fileguidance.go#L45-L58)(L45〜L58)
 
 ```go
 // SendRegistration は、登録を続けるための案内を書き出す。
@@ -191,7 +191,7 @@ func (s *Sender) SendRegistration(_ context.Context, to domain.Contact, language
 
 パッケージの中では、さらに2つの仕事が分かれています。
 
-- [`compose.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/fileguidance/compose.go): 言語と種類から、件名と本文を組み立てる。
+- [`compose.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/fileguidance/compose.go): 言語と種類から、件名と本文を組み立てる。
 - `write`: 宛先・件名・本文を受け取り、ファイルに書く。**言語も案内の種類も知らない。**
 
 将来、実際にメールを送る手段を加えるとき、組み立てた文面を活かせるようにする分け方です。ただし、そのためのインターフェイスはまだ作っていません。必要になるまで作らない(YAGNI)、という線引きがここにも現れています。
@@ -211,7 +211,7 @@ func (s *Sender) SendRegistration(_ context.Context, to domain.Contact, language
 
 `memdelivery` には、並行処理の定石が現れています。
 
-[`server/internal/adapter/memdelivery/memdelivery.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/memdelivery/memdelivery.go#L84-L100)(L84〜L100)
+[`server/internal/adapter/memdelivery/memdelivery.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/memdelivery/memdelivery.go#L84-L100)(L84〜L100)
 
 ```go
 // Deliver は、宛先の利用者に結び付いた、すべての口へ、メッセージを渡す。
@@ -241,7 +241,7 @@ func (r *Registry) Deliver(recipients []domain.UserID, msg domain.Message) {
 
 間に出力ポートを置いた効果は2つあります。
 
-1. **記録してはいけないものを、型で締め出す。** [`outport.Event`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/outport/outport.go#L138-L145) には、連絡先や秘密を入れる項目がない。
+1. **記録してはいけないものを、型で締め出す。** [`outport.Event`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/outport/outport.go#L138-L145) には、連絡先や秘密を入れる項目がない。
 2. **記録されたことをテストできる。** ユースケースのテストは、偽の `EventRecorder` に届いた値を比べるだけで、ログの文字列を解析しなくてよい。
 
 ## まとめ

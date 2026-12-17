@@ -47,7 +47,7 @@ sequenceDiagram
 | ユースケース → ハンドラー | `inport.MessageOutput` | アリスから見た結果 |
 | ネットワーク | `{"message":{"partnerId":"…","position":12,…}}` | JSON |
 
-「変換ばかりで無駄だ」と感じたら、それぞれの変換が何を**足し**、何を**落として**いるかを見てください。`SendMessageInput` から `Draft` の間で「検証済み」という性質が加わります。`Message` から `MessageOutput` の間では「誰から見た形か」が加わり、相手には見せない `SendID` が落ちます([`toMessageOutput`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/common.go#L121-L141))。
+「変換ばかりで無駄だ」と感じたら、それぞれの変換が何を**足し**、何を**落として**いるかを見てください。`SendMessageInput` から `Draft` の間で「検証済み」という性質が加わります。`Message` から `MessageOutput` の間では「誰から見た形か」が加わり、相手には見せない `SendID` が落ちます([`toMessageOutput`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/common.go#L121-L141))。
 
 ### どこで失敗すると、どうなるか
 
@@ -92,7 +92,7 @@ sequenceDiagram
 - ユースケースは「新しい資格」を返す。それをどう届けるかは知らない。
 - ハンドラーは、資格を `HttpOnly` の Cookie に入れ、応答の本体には入れない。
 
-[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/operations.go#L174-L184)(L174〜L184)
+[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/operations.go#L174-L184)(L174〜L184)
 
 ```go
 // Cookie の属性(ADR-0013「Cookie の属性」)。HttpOnly と SameSite=Strict を付け、Domain を付けない。
@@ -136,7 +136,7 @@ sequenceDiagram
   H->>H: 待ち行列を読み続ける
 ```
 
-[`server/internal/usecase/subscribe.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/subscribe.go#L29-L50)(L29〜L50)
+[`server/internal/usecase/subscribe.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/subscribe.go#L29-L50)(L29〜L50)
 
 ```go
 // Execute は、sink を、操作している利用者と、ログイン状態に結び付けて、配信の宛先として登録し、登録を解除する関数を返す。
@@ -185,7 +185,7 @@ sequenceDiagram
   G->>B: JSON にして書き込む
 ```
 
-[`server/internal/usecase/subscribe.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/subscribe.go#L52-L84)(L52〜L84)
+[`server/internal/usecase/subscribe.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/subscribe.go#L52-L84)(L52〜L84)
 
 ```go
 // sessionSink は、ハンドラーの口(inport.DeliverySink)を、出力ポートの口(outport.MessageSink)に包む。
@@ -225,7 +225,7 @@ func (s *sessionSink) SessionInvalidated() {
 
 実行時の呼び出しが `usecase → memdelivery → usecase → httpapi` と、境界を3回越えています。それでも `import` の向きは一度も破れていません。`memdelivery` は `sessionSink` を知らず `outport.MessageSink` だけを知り、ユースケースは `streamSink` を知らず `inport.DeliverySink` だけを知っています。
 
-もっと単純に、`memdelivery` が WebSocket の接続を直接持つ設計も考えられます。採らなかった理由を、[ADR-0007](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0007-delivery-registry.md) は3つ挙げています。
+もっと単純に、`memdelivery` が WebSocket の接続を直接持つ設計も考えられます。採らなかった理由を、[ADR-0007](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0007-delivery-registry.md) は3つ挙げています。
 
 1. 何を誰に見せるかの判断が、ユースケースから漏れる。
 2. メッセージを JSON にする記述が、履歴の応答(ハンドラー)と配信(アダプター)の2か所に分かれる。
@@ -244,7 +244,7 @@ func (s *sessionSink) SessionInvalidated() {
 
 ## 練習: 自分で追ってみる
 
-[`Logout`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/session.go#L151-L163) を起点に、次の問いに答えながら追ってください。
+[`Logout`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/session.go#L151-L163) を起点に、次の問いに答えながら追ってください。
 
 1. ログアウトすると、同じブラウザの**別のタブ**がログイン画面に替わります。その知らせは、どの関数をどの順に通りますか。
 2. `sessionSink.SessionInvalidated` が `sync.Once` を使うのはなぜですか。

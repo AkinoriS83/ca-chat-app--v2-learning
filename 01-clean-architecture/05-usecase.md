@@ -1,6 +1,6 @@
 # 5. ユースケース
 
-パッケージ: [`server/internal/usecase`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/24e8fc1/server/internal/usecase)
+パッケージ: [`server/internal/usecase`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/v0.1.0/server/internal/usecase)
 
 ユースケースは「利用者が1つの操作を行ったとき、何を、どの順で行うか」を書く層です。このプロジェクトで最も読み応えのある場所です。
 
@@ -8,7 +8,7 @@
 
 すべてのユースケースが同じ形をしています。
 
-[`server/internal/usecase/send_message.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/send_message.go#L14-L30)(L14〜L30)
+[`server/internal/usecase/send_message.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/send_message.go#L14-L30)(L14〜L30)
 
 ```go
 // SendMessage は、メッセージを送る(UC-09)。
@@ -36,19 +36,19 @@ func NewSendMessage(sessions outport.SessionStore, events outport.EventRecorder,
 
 | 型 | 操作 | ファイル |
 |---|---|---|
-| `RequestRegistration` / `CheckRegistration` / `CompleteRegistration` | 登録 | [`registration.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/registration.go) |
-| `Login` / `Logout` / `CurrentSession` | ログイン状態 | [`session.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/session.go) |
-| `FindPartner` | 相手の特定 | [`find_partner.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/find_partner.go) |
-| `SendMessage` | 送信 | [`send_message.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/send_message.go) |
-| `ReadHistory` | 履歴 | [`read_history.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/read_history.go) |
-| `Subscribe` | 配信を受け始める | [`subscribe.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/subscribe.go) |
-| `Sweep` | 期限切れの掃除 | [`sweep.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/sweep.go) |
+| `RequestRegistration` / `CheckRegistration` / `CompleteRegistration` | 登録 | [`registration.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/registration.go) |
+| `Login` / `Logout` / `CurrentSession` | ログイン状態 | [`session.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/session.go) |
+| `FindPartner` | 相手の特定 | [`find_partner.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/find_partner.go) |
+| `SendMessage` | 送信 | [`send_message.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/send_message.go) |
+| `ReadHistory` | 履歴 | [`read_history.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/read_history.go) |
+| `Subscribe` | 配信を受け始める | [`subscribe.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/subscribe.go) |
+| `Sweep` | 期限切れの掃除 | [`sweep.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/sweep.go) |
 
 ## 判定の順序は、仕様である
 
 `SendMessage.Execute` の本体です。番号付きのコメントが、そのまま手順書になっています。
 
-[`server/internal/usecase/send_message.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/send_message.go#L35-L95)(L35〜L95)
+[`server/internal/usecase/send_message.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/send_message.go#L35-L95)(L35〜L95)
 
 ```go
 func (uc *SendMessage) Execute(ctx context.Context, in inport.SendMessageInput) (inport.MessageOutput, error) {
@@ -138,7 +138,7 @@ func (uc *SendMessage) Execute(ctx context.Context, in inport.SendMessageInput) 
 
 多くの Web アプリでは、認証をミドルウェアで済ませます。このプロジェクトは、ログイン状態の判定もユースケースの手順にしました。共通の関数 `resolveSession` を、必要な操作が最初に呼びます。
 
-[`server/internal/usecase/common.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/common.go#L48-L71)(L48〜L71)
+[`server/internal/usecase/common.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/common.go#L48-L71)(L48〜L71)
 
 ```go
 // resolveSession は、呼び出した側から、ログイン状態と、操作している利用者を決める(WS-D7、RL-25)。
@@ -179,7 +179,7 @@ func resolveSession(ctx context.Context, sessions outport.SessionStore, events o
 
 履歴の取得には、「この会話の参加者か」を調べる `if` がありません。
 
-[`server/internal/usecase/read_history.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/read_history.go#L36-L60)(L36〜L60)
+[`server/internal/usecase/read_history.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/read_history.go#L36-L60)(L36〜L60)
 
 ```go
 func (uc *ReadHistory) Execute(ctx context.Context, in inport.ReadHistoryInput) ([]inport.MessageOutput, error) {
@@ -233,7 +233,7 @@ if err != nil {
 
 ## 時刻の扱い
 
-[`server/internal/usecase/session.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/session.go#L37-L39)(L37〜L39)
+[`server/internal/usecase/session.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/session.go#L37-L39)(L37〜L39)
 
 ```go
 func (uc *Login) Execute(ctx context.Context, in inport.LoginInput) (inport.LoginOutput, error) {
@@ -249,7 +249,7 @@ func (uc *Login) Execute(ctx context.Context, in inport.LoginInput) (inport.Logi
 
 登録の申し込みの冒頭に、小さいながら示唆に富むコードがあります。
 
-[`server/internal/usecase/registration.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/registration.go#L36-L43)(L36〜L43)
+[`server/internal/usecase/registration.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/registration.go#L36-L43)(L36〜L43)
 
 ```go
 func (uc *RequestRegistration) Execute(ctx context.Context, in inport.RequestRegistrationInput) error {
@@ -262,7 +262,7 @@ func (uc *RequestRegistration) Execute(ctx context.Context, in inport.RequestReg
 	}
 ```
 
-「対応していない言語なら英語にする」を置ける場所は、4つありました。[ADR-0018](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0018-guidance-language.md) の検討をまとめると次のようになります。
+「対応していない言語なら英語にする」を置ける場所は、4つありました。[ADR-0018](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0018-guidance-language.md) の検討をまとめると次のようになります。
 
 | 置き場所 | 採らなかった理由 |
 |---|---|
@@ -277,7 +277,7 @@ func (uc *RequestRegistration) Execute(ctx context.Context, in inport.RequestReg
 
 `Sweep` は、期限切れのセッションや申し込みを消す定期処理です。
 
-[`server/internal/usecase/sweep.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/sweep.go#L32-L57)(L32〜L57)
+[`server/internal/usecase/sweep.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/sweep.go#L32-L57)(L32〜L57)
 
 ```go
 // Execute は、期限を過ぎたログイン状態を消して、結び付いた口へ知らせ、期限を過ぎた申し込みと、期間を過ぎた、数えるための値を消す。
@@ -314,7 +314,7 @@ func (uc *Sweep) Execute(ctx context.Context, _ inport.SweepInput) error {
 
 ## 大きなユースケースを読む: Login
 
-[`Login.Execute`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/session.go#L37-L134) は約100行あり、最も複雑です。手順の骨格は次の通りです。
+[`Login.Execute`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/session.go#L37-L134) は約100行あり、最も複雑です。手順の骨格は次の通りです。
 
 ```mermaid
 flowchart TD

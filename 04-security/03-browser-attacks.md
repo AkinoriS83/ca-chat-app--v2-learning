@@ -27,7 +27,7 @@
 
 ### 防御2: 標準ライブラリの CrossOriginProtection
 
-[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/handler.go#L86-L92)(L86〜L92)
+[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/handler.go#L86-L92)(L86〜L92)
 
 ```go
 // 送信元の確認(WS-25、RL-30)。すべての要求を、Host、別のオリジンの順で確かめる。
@@ -62,7 +62,7 @@ WebSocket には同一オリジンポリシーによる遮断がありません�
 
 したがって、サーバーが接続の時点で `Origin` を確かめる必要があります。このプロジェクトは、使っているライブラリの既定の動作に任せ、**許可する設定を何も加えない**ことで守っています(`websocket.Accept(w, r, nil)`)。`SameSite=Strict` も、二重の守りとして効きます。
 
-既定の動作に頼る場合は、それが変わったら気付けるようにテストを書いておくべきです([`TestStream_CrossOriginIsNotAccepted`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/stream_test.go#L125-L147))。
+既定の動作に頼る場合は、それが変わったら気付けるようにテストを書いておくべきです([`TestStream_CrossOriginIsNotAccepted`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/stream_test.go#L125-L147))。
 
 ## DNS rebinding: 同一オリジンの前提を崩す
 
@@ -86,7 +86,7 @@ sequenceDiagram
 
 見破る手がかりは1つ。`Host` ヘッダーには `evil.example` と書かれています。
 
-[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/handler.go#L121-L142)(L121〜L142)
+[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/handler.go#L121-L142)(L121〜L142)
 
 ```go
 // checkHost は、要求が宛てた名前(Host)が、受け付ける名前の、どれとも一致しない要求を、拒否する。
@@ -123,7 +123,7 @@ func hostName(hostport string) string {
 
 Svelte は、`{message.body}` と書いた値を自動で**文字として**表示します。HTML として埋め込むには `{@html …}` と明示する必要があり、このプロジェクトでは ESLint の規則(`svelte/no-at-html-tags`)で禁止しています。
 
-E2E テストは、実際のブラウザでタグやスクリプトを含む本文を送り、次を確かめます([`security.spec.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/e2e/tests/security.spec.ts#L17-L48))。
+E2E テストは、実際のブラウザでタグやスクリプトを含む本文を送り、次を確かめます([`security.spec.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/e2e/tests/security.spec.ts#L17-L48))。
 
 - 入力した通りの文字として表示される。
 - 本文から要素が1つも作られていない。
@@ -137,7 +137,7 @@ E2E テストは、実際のブラウザでタグやスクリプトを含む本�
 
 CDN からスクリプトを読み込むと、その配信元が乗っ取られたときに、アプリの中で任意のコードが動きます。このプロジェクトは、すべてをビルド時にまとめ、実行時には外部から何も取得しません。
 
-[`check-external-refs.sh`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/scripts/check-external-refs.sh) が、ビルド結果に外部の URL が含まれていないかを検査します。フレームワークがエラー文に含む説明ページの URL など、読み込みに使われないものだけを、理由つきの一覧で許しています。
+[`check-external-refs.sh`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/scripts/check-external-refs.sh) が、ビルド結果に外部の URL が含まれていないかを検査します。フレームワークがエラー文に含む説明ページの URL など、読み込みに使われないものだけを、理由つきの一覧で許しています。
 
 ## まだないもの
 

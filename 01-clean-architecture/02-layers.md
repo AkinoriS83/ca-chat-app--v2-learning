@@ -1,6 +1,6 @@
 # 2. このプロジェクトの層
 
-原則をパッケージ構成に落とす段階では、書籍に答えが書かれていない判断がいくつも必要になります。この章では、それらの判断と理由を [ADR-0003](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0003-layer-composition.md) に沿って読み解きます。
+原則をパッケージ構成に落とす段階では、書籍に答えが書かれていない判断がいくつも必要になります。この章では、それらの判断と理由を [ADR-0003](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0003-layer-composition.md) に沿って読み解きます。
 
 ## 層と責務
 
@@ -61,9 +61,9 @@ flowchart TB
   MAIN -.-> BR
 ```
 
-この表は文書に書かれているだけではなく、[`.go-arch-lint.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/.go-arch-lint.yml) に同じ形で書かれ、違反すると検査が失敗します。
+この表は文書に書かれているだけではなく、[`.go-arch-lint.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/.go-arch-lint.yml) に同じ形で書かれ、違反すると検査が失敗します。
 
-[`server/.go-arch-lint.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/.go-arch-lint.yml#L33-L48)(L33〜L48)
+[`server/.go-arch-lint.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/.go-arch-lint.yml#L33-L48)(L33〜L48)
 
 ```yaml
 deps:
@@ -124,11 +124,11 @@ func (h *Handler) handleProfile(w http.ResponseWriter, r *http.Request) {
 
 3つ目は少し巧妙です。出力側アダプターが入力ポートを実装できてしまうと、組み立てでそれをハンドラーに渡せます。ハンドラーから見れば正しく入力ポートを呼んでいるのに、実際にはユースケースを通りません。そこで「入力ポートのメソッドには、必ず入力ポートが定義した型を含める」という規則も加えています。`inport` を `import` できないパッケージは、その型の名前を書けないので、メソッドを実装できなくなります。
 
-代償は、判定を持たない素通しのユースケース(パススルー)が生まれうることです。このプロジェクトではその数を数えて記録しています。2026-12-17 時点では**0個**です([完了時の記録](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/completion-records.md))。
+代償は、判定を持たない素通しのユースケース(パススルー)が生まれうることです。このプロジェクトではその数を数えて記録しています。2026-12-17 時点では**0個**です([完了時の記録](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/completion-records.md))。
 
 ## なぜ入力ポートとユースケースを別パッケージにしたか
 
-よくある構成では、ハンドラーがユースケースのパッケージを `import` します。このプロジェクトも当初はそうでした。設計のレビューで問題が見つかり、変更しています(観察記録 [O-3](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/observations.md))。
+よくある構成では、ハンドラーがユースケースのパッケージを `import` します。このプロジェクトも当初はそうでした。設計のレビューで問題が見つかり、変更しています(観察記録 [O-3](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/observations.md))。
 
 ```mermaid
 flowchart LR
@@ -162,7 +162,7 @@ flowchart LR
 | B | 見せない | 見せない | 規則は単純。しかし出力ポートのデータ構造が、ドメインの型の写しになる |
 | **C(採用)** | **見せない** | **見せる** | 非対称だが、それぞれに理由がある |
 
-**入力側に見せない理由。** ハンドラーが渡すのは操作の材料、受け取るのは操作の結果で、どちらもドメインの概念そのものではありません。結果に何を含めるかは、認可と同じ場所(ユースケース)で決めたい。[`ProfileOutput`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/inport/inport.go#L147-L153) に連絡先の項目がないことは、その決定の結果です。
+**入力側に見せない理由。** ハンドラーが渡すのは操作の材料、受け取るのは操作の結果で、どちらもドメインの概念そのものではありません。結果に何を含めるかは、認可と同じ場所(ユースケース)で決めたい。[`ProfileOutput`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/inport/inport.go#L147-L153) に連絡先の項目がないことは、その決定の結果です。
 
 **出力側に見せる理由。** 保管アダプターの仕事は、ドメインのオブジェクトを保存して再現することです。ここに専用のデータ構造を挟むと、同じ概念の写しが増えるだけで、何が正なのか分かりにくくなります。
 
@@ -170,7 +170,7 @@ flowchart LR
 
 ## 層構造を適用しない場所
 
-クライアント(Svelte)には、この層構造を適用していません([ADR-0001](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0001-layering-scope.md))。層構造は業務の規則を詳細から守るためのもので、守るべき規則はサーバー側にあるからです。サーバーから見れば、クライアントは最も外側の詳細です。
+クライアント(Svelte)には、この層構造を適用していません([ADR-0001](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0001-layering-scope.md))。層構造は業務の規則を詳細から守るためのもので、守るべき規則はサーバー側にあるからです。サーバーから見れば、クライアントは最も外側の詳細です。
 
 代わりにクライアントでは、表示・状態と手順・通信という3つの責務の分離にとどめています。詳しくは [状態と手順の分離](../05-client/02-state-and-procedures.md) へ。
 

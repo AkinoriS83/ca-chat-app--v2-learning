@@ -17,12 +17,12 @@ flowchart TB
 
 | 文書 | 答える問い | 寿命 |
 |---|---|---|
-| [企画書](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/project-plan.md) | 何を、どの水準で作るか | 長い。改訂する |
-| [ユースケース](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/use-cases.md) | 利用者は何ができるか | 長い。改訂する |
-| [仕様](https://github.com/AkinoriS83/ca-chat-app-v2/tree/24e8fc1/docs/specs) | どうなれば完成か | スライスごと。完了後は編集しない |
-| [ADR](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/index.md) | なぜそう決めたか | 完了後は編集しない |
+| [企画書](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/project-plan.md) | 何を、どの水準で作るか | 長い。改訂する |
+| [ユースケース](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/use-cases.md) | 利用者は何ができるか | 長い。改訂する |
+| [仕様](https://github.com/AkinoriS83/ca-chat-app-v2/tree/v0.1.0/docs/specs) | どうなれば完成か | スライスごと。完了後は編集しない |
+| [ADR](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/index.md) | なぜそう決めたか | 完了後は編集しない |
 | 詳細設計 | これからどう実装するか | 実装が終わったら**削除する** |
-| [アーキテクチャ概要](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/architecture.md) | 今、コードはどうなっているか | 常に最新に保つ |
+| [アーキテクチャ概要](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/architecture.md) | 今、コードはどうなっているか | 常に最新に保つ |
 
 ### 詳細設計を、捨てる
 
@@ -53,13 +53,13 @@ ADR(Architecture Decision Record)は、1つの判断につき1つ書く短い文
 
 **代替案に、採らない理由を書く。** 後から来た人が「なぜ React ではないのか」と問うとき、答えがそこにあります。検討していない案は、検討していないと分かります。
 
-**不利な帰結を書く。** たとえば [ADR-0009](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0009-dev-environment.md) は「エディターの補完が働かない」と認めています。良いことしか書いていない ADR は、宣伝であって記録ではありません。
+**不利な帰結を書く。** たとえば [ADR-0009](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0009-dev-environment.md) は「エディターの補完が働かない」と認めています。良いことしか書いていない ADR は、宣伝であって記録ではありません。
 
-**確かめていないことを書く。** 「動くと考えているが、確かめていない」と明記し、実装の工程で確かめます。この資料を作る過程でも、その一覧が役に立ちました。たとえば [ADR-0008](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0008-check-and-test-tools.md) が「確かめていない」としていた注入の検査の範囲を、[実験で確かめています](../01-clean-architecture/11-enforcement.md#検査が届かない場所)。
+**確かめていないことを書く。** 「動くと考えているが、確かめていない」と明記し、実装の工程で確かめます。この資料を作る過程でも、その一覧が役に立ちました。たとえば [ADR-0008](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0008-check-and-test-tools.md) が「確かめていない」としていた注入の検査の範囲を、[実験で確かめています](../01-clean-architecture/11-enforcement.md#検査が届かない場所)。
 
 ### 編集しない。新しく書いて、打ち消す
 
-実装が終わった ADR は frozen になり、以後は編集しません。判断が変わったら、新しい ADR を書きます。どれが今も有効かは、[一覧](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/index.md) の「効力」の列で分かります。
+実装が終わった ADR は frozen になり、以後は編集しません。判断が変わったら、新しい ADR を書きます。どれが今も有効かは、[一覧](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/index.md) の「効力」の列で分かります。
 
 | 効力 | 意味 |
 |---|---|
@@ -72,9 +72,9 @@ ADR(Architecture Decision Record)は、1つの判断につき1つ書く短い文
 
 | ADR | 判断 | 何が変わったか |
 |---|---|---|
-| [0006](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0006-message-store.md) | SQLite を使う | — |
-| [0011](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0011-runtime-store.md) | 通常は PostgreSQL。アダプターは DB ごとに1つずつ | 実サービスの要求に応えられる DB を、前提にしたい |
-| [0016](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0016-store-adapter-composition.md) | アダプターを1つにまとめる | 1スライス作って、重複の大きさが分かった |
+| [0006](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0006-message-store.md) | SQLite を使う | — |
+| [0011](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0011-runtime-store.md) | 通常は PostgreSQL。アダプターは DB ごとに1つずつ | 実サービスの要求に応えられる DB を、前提にしたい |
+| [0016](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0016-store-adapter-composition.md) | アダプターを1つにまとめる | 1スライス作って、重複の大きさが分かった |
 
 0011 を書き換えて「最初から1つだった」ことにはしません。**当時何を知らず、後で何を知ったか**が残ることに価値があります。
 
@@ -82,9 +82,9 @@ ADR(Architecture Decision Record)は、1つの判断につき1つ書く短い文
 
 | 関心 | 読む ADR |
 |---|---|
-| Clean Architecture | [0001](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0001-layering-scope.md) → [0003](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0003-layer-composition.md) → [0007](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0007-delivery-registry.md) → [0018](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0018-guidance-language.md) |
+| Clean Architecture | [0001](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0001-layering-scope.md) → [0003](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0003-layer-composition.md) → [0007](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0007-delivery-registry.md) → [0018](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0018-guidance-language.md) |
 | データベース | 0006 → 0011 → 0016 |
-| 認証とセキュリティ | [0005](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0005-communication.md) → [0012](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0012-secret-hashing.md) → [0013](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0013-login-state.md) → [0015](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0015-rate-limit.md) |
+| 認証とセキュリティ | [0005](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0005-communication.md) → [0012](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0012-secret-hashing.md) → [0013](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0013-login-state.md) → [0015](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0015-rate-limit.md) |
 
 1本だけ選ぶなら、0003 を勧めます。層の分け方をこれほど細かく、代替案とともに論じた文書は、学習の材料として貴重です。
 

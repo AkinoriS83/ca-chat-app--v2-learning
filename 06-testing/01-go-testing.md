@@ -23,7 +23,7 @@ if got != want {
 
 入力と期待値を表にして、ループで回します。
 
-[`server/internal/usecase/send_message_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/send_message_test.go#L96-L131)(L96〜L131)
+[`server/internal/usecase/send_message_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/send_message_test.go#L96-L131)(L96〜L131)
 
 ```go
 // 拒否の理由と、拒否のときに、保管と配信を呼ばないこと(WS-07、WS-08、WS-09、RL-25、WS-D2)。
@@ -96,7 +96,7 @@ func openSQLite(t *testing.T, location string) *Store {
 | `httptest.NewRecorder` | ネットワークを通さず、ハンドラーを直接呼ぶ | 操作の API。送信元アドレスを自由に設定できる |
 | `httptest.NewServer` | 実際にポートを開く | WebSocket |
 
-[`server/cmd/server/helpers_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/cmd/server/helpers_test.go#L207-L238)(L207〜L238)
+[`server/cmd/server/helpers_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/cmd/server/helpers_test.go#L207-L238)(L207〜L238)
 
 ```go
 // do は、要求を送る。mark は、タブが示す、見分ける値である。応答の Set-Cookie を、ブラウザの Cookie に反映する。
@@ -160,11 +160,11 @@ clock.advance(14 * 24 * time.Hour)   // 14日後
 2. アリスがキャロルに送る(届くはず)。
 3. キャロルに**最初に届いた**ものが 2 であれば、1 は届いていない。
 
-待ち時間はほぼゼロで、判定も確実です。E2E テストでも同じ手法が使われています([`security.spec.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/e2e/tests/security.spec.ts#L50-L72))。
+待ち時間はほぼゼロで、判定も確実です。E2E テストでも同じ手法が使われています([`security.spec.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/e2e/tests/security.spec.ts#L50-L72))。
 
 ## 2つの DB に、同じテストを
 
-[`server/internal/adapter/sqlstore/targets_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/targets_test.go#L60-L66)(L60〜L66)
+[`server/internal/adapter/sqlstore/targets_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/targets_test.go#L60-L66)(L60〜L66)
 
 ```go
 // onEachStore は、test を、保管先ごとの、サブテストとして、順に呼ぶ。

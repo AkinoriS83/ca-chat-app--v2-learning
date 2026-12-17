@@ -85,7 +85,7 @@ docker compose up --build -d     # http://localhost:8080
 
 2つのウィンドウを並べておくと、操作なしにメッセージが届くのが見えます。`docker compose logs -f app` を流しておくと、ログインの成功や失敗が `event=` を含む行として記録されるのも確かめられます。
 
-検査とテストは `make check` の1つです。詳しくは [README の手順](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/README.md) を見てください。
+検査とテストは `make check` の1つです。詳しくは [README の手順](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/README.md) を見てください。
 
 ## コードを読む順番
 
@@ -93,13 +93,13 @@ docker compose up --build -d     # http://localhost:8080
 
 | 順 | ファイル | 見どころ | 行数 |
 |---|---|---|---|
-| 1 | [`domain/pair.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/pair.go) | 型だけで規則を守る最小の例 | 43 |
-| 2 | [`usecase/inport/inport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/inport/inport.go) | アプリが**何をできるか**の一覧 | 262 |
-| 3 | [`usecase/outport/outport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/outport/outport.go) | アプリが外に**何を求めるか**の一覧 | 169 |
-| 4 | [`usecase/send_message.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/send_message.go) | 中心となる手順 | 104 |
-| 5 | [`adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/operations.go) | HTTP からユースケースへの変換 | 282 |
-| 6 | [`adapter/sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/sqlstore/store.go) | 出力ポートの約束を SQL で守る | 250 |
-| 7 | [`cmd/server/main.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/cmd/server/main.go) の `build` | 全部をつなぐ | 254 |
+| 1 | [`domain/pair.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/pair.go) | 型だけで規則を守る最小の例 | 43 |
+| 2 | [`usecase/inport/inport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/inport/inport.go) | アプリが**何をできるか**の一覧 | 262 |
+| 3 | [`usecase/outport/outport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/outport/outport.go) | アプリが外に**何を求めるか**の一覧 | 169 |
+| 4 | [`usecase/send_message.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/send_message.go) | 中心となる手順 | 104 |
+| 5 | [`adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/operations.go) | HTTP からユースケースへの変換 | 282 |
+| 6 | [`adapter/sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/store.go) | 出力ポートの約束を SQL で守る | 250 |
+| 7 | [`cmd/server/main.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/cmd/server/main.go) の `build` | 全部をつなぐ | 254 |
 
 2 と 3 の2ファイル、合わせて約430行を読めば、実装を1行も見ずにアプリの全容がつかめます。これは境界を明示した構造の分かりやすい利点です。
 

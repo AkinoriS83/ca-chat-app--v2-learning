@@ -1,6 +1,6 @@
 # Docker と Compose
 
-ファイル: [`Dockerfile`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/Dockerfile)、[`compose.yaml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/compose.yaml)、決定は [ADR-0009](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0009-dev-environment.md)
+ファイル: [`Dockerfile`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/Dockerfile)、[`compose.yaml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/compose.yaml)、決定は [ADR-0009](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0009-dev-environment.md)
 
 開発者の端末に必要なのは Docker、Make、Git、bash だけです。Go や Node.js を入れる必要はなく、ビルドも検査もテストもコンテナの中で行います。「自分の端末では動く」問題を避け、道具の版をリポジトリに記録できるのが利点です。
 
@@ -22,7 +22,7 @@ flowchart LR
 
 ### ビルドの道具を、実行用に持ち込まない
 
-[`Dockerfile`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/Dockerfile#L24-L32)(L24〜L32)
+[`Dockerfile`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/Dockerfile#L24-L32)(L24〜L32)
 
 ```dockerfile
 # --- 実行用。実行ファイルと、配布物だけを置く。追加の実行環境は、要らない。
@@ -48,7 +48,7 @@ ENTRYPOINT ["/server"]
 
 ### キャッシュを効かせる順番
 
-[`Dockerfile`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/Dockerfile#L4-L13)(L4〜L13)
+[`Dockerfile`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/Dockerfile#L4-L13)(L4〜L13)
 
 ```dockerfile
 # --- クライアントの依存物。ロックファイルの通りに導入する。クライアントの検査も、この段で実行する。
@@ -77,7 +77,7 @@ RUN npm run build
 
 ### 公開する範囲を、最小にする
 
-[`compose.yaml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/compose.yaml#L41-L44)(L41〜L44)
+[`compose.yaml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/compose.yaml#L41-L44)(L41〜L44)
 
 ```yaml
     ports:
@@ -92,7 +92,7 @@ PostgreSQL には `ports` がありません。端末のポートには公開さ
 
 ### 起動の順番
 
-[`compose.yaml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/compose.yaml#L37-L40)(L37〜L40)
+[`compose.yaml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/compose.yaml#L37-L40)(L37〜L40)
 
 ```yaml
     depends_on:
@@ -105,7 +105,7 @@ PostgreSQL には `ports` がありません。端末のポートには公開さ
 
 ### 秘密の渡し方
 
-[`compose.yaml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/compose.yaml#L9-L13)(L9〜L13)
+[`compose.yaml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/compose.yaml#L9-L13)(L9〜L13)
 
 ```yaml
 # PostgreSQL のパスワード。リポジトリの外のファイルから、コンテナの /run/secrets/pg_password に渡す。

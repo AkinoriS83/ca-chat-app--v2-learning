@@ -1,6 +1,6 @@
 # HTTP サーバー
 
-ファイル: [`httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/handler.go)、[`operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/operations.go)、[`response.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/response.go)
+ファイル: [`httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/handler.go)、[`operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/operations.go)、[`response.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/response.go)
 
 Web フレームワークを使わず、標準ライブラリの `net/http` だけで書かれています。
 
@@ -8,7 +8,7 @@ Web フレームワークを使わず、標準ライブラリの `net/http` だ�
 
 Go 1.22 から、標準の `http.ServeMux` がメソッドと経路の変数を扱えるようになりました。このアプリの10本ほどの経路なら、それで足ります。
 
-[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/handler.go#L66-L84)(L66〜L84)
+[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/handler.go#L66-L84)(L66〜L84)
 
 ```go
 mux := http.NewServeMux()
@@ -39,7 +39,7 @@ mux.Handle("/", http.FileServer(noListing{files: http.Dir(cfg.StaticDir)}))
 
 登録の順番は関係なく、より具体的なパターンが優先されます。
 
-[ADR-0002](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0002-server-language.md) はもう1つ、構造上の理由を挙げています。フレームワークの独自の型(`*gin.Context` など)は、便利さゆえにハンドラーの外へ漏れ出しやすく、内側の層が外側に依存するきっかけになる、というものです。
+[ADR-0002](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0002-server-language.md) はもう1つ、構造上の理由を挙げています。フレームワークの独自の型(`*gin.Context` など)は、便利さゆえにハンドラーの外へ漏れ出しやすく、内側の層が外側に依存するきっかけになる、というものです。
 
 ## ミドルウェアは、関数の入れ子
 
@@ -66,7 +66,7 @@ Host と Origin の確認が何を防いでいるかは [ブラウザ経由の�
 
 ### パニックを受け止める
 
-[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/handler.go#L144-L163)(L144〜L163)
+[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/handler.go#L144-L163)(L144〜L163)
 
 ```go
 // recoverPanic は、処理の途中の異常(パニック)を、要求ごとに受け止め、処理の失敗の応答を返す。サーバーは、止めない(WS-27)。
@@ -97,7 +97,7 @@ func (h *Handler) recoverPanic(next http.Handler) http.Handler {
 
 ## 要求を読む
 
-[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/operations.go#L54-L74)(L54〜L74)
+[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/operations.go#L54-L74)(L54〜L74)
 
 ```go
 // readJSON は、要求の本体を、limit バイトまで読んで、v に入れる。読めなかった場合は、応答を書いて、false を返す。
@@ -139,7 +139,7 @@ var req struct {
 
 ## 応答を返す
 
-[`server/internal/adapter/httpapi/response.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/response.go#L165-L175)(L165〜L175)
+[`server/internal/adapter/httpapi/response.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/response.go#L165-L175)(L165〜L175)
 
 ```go
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -179,7 +179,7 @@ func writeError(w http.ResponseWriter, status int, code string) {
 
 `inport.MessageOutput` を直接 JSON にはせず、`messageJSON` に詰め替えています。
 
-[`server/internal/adapter/httpapi/response.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/response.go#L150-L163)(L150〜L163)
+[`server/internal/adapter/httpapi/response.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/response.go#L150-L163)(L150〜L163)
 
 ```go
 // sentAtLayout は、協定世界時の、RFC 3339 の形(ミリ秒まで)。
@@ -206,7 +206,7 @@ Go の日時の書式は変わっていて、`2006-01-02T15:04:05` という**�
 
 ## 静的ファイル
 
-画面の配布物は `http.FileServer` で返します。既定では、`index.html` のないディレクトリを開くとファイルの一覧が表示されます。これを防ぐために、ファイルシステムを包んでいます([`static.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/static.go))。標準ライブラリの小さなインターフェイス(`http.FileSystem`)を実装して差し込むだけで振る舞いを変えられる、Go らしい例です。
+画面の配布物は `http.FileServer` で返します。既定では、`index.html` のないディレクトリを開くとファイルの一覧が表示されます。これを防ぐために、ファイルシステムを包んでいます([`static.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/static.go))。標準ライブラリの小さなインターフェイス(`http.FileSystem`)を実装して差し込むだけで振る舞いを変えられる、Go らしい例です。
 
 この処理はユースケースを通りません。アプリの操作ではなく、ファイルの受け渡しだからです。
 

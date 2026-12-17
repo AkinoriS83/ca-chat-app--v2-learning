@@ -39,7 +39,7 @@ memratelimit.go:23:29: cannot use (*Limiter)(nil) (value of type *Limiter) as ou
 
 層の規則を YAML で宣言します。
 
-[`server/.go-arch-lint.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/.go-arch-lint.yml#L6-L26)(L6〜L26)
+[`server/.go-arch-lint.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/.go-arch-lint.yml#L6-L26)(L6〜L26)
 
 ```yaml
 version: 3
@@ -90,7 +90,7 @@ File /internal/shared/shared.go not attached to any component in archfile
 
 go-arch-lint は標準ライブラリの `import` を制限できません。実際、ユースケースに `net/http` を書いても「OK - No warnings found」になります。そこを golangci-lint の depguard が補います。
 
-[`server/.golangci.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/.golangci.yml#L14-L31)(L14〜L31)
+[`server/.golangci.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/.golangci.yml#L14-L31)(L14〜L31)
 
 ```yaml
         business-rules:
@@ -151,11 +151,11 @@ go-arch-lint には、関数に渡す値の型を追う検査(deepScan)があり
 
 4行目に注意してください。このプロジェクトのハンドラーは、まさに `Config` 構造体で部品を受け取っています。したがって、**実際に近道を書くとしたら最も自然な形が、検査をすり抜けます**。防いでいるのは「ハンドラーのパッケージに、呼ぶ口のインターフェイスを定義しない」という規律とレビューです。
 
-この結果は、プロジェクトのアーキテクチャ概要にも反映されました(2026-12-17。この資料が基準にするコミットより後の変更です)。検査が止めない渡し方と、「`Config` の呼ぶ口は、すべて入力ポートの型である」という確認項目が書き加えられています。死角そのものは残っているので、**見つけた死角を、レビューの項目に変えた**ことになります。
+この結果は、プロジェクトのアーキテクチャ概要にも反映されました(2026-12-17、[コミット `a226c65`](https://github.com/AkinoriS83/ca-chat-app-v2/commit/a226c65)。この資料が基準にする `v0.1.0` は、この変更を含みます)。検査が止めない渡し方と、「`Config` の呼ぶ口は、すべて入力ポートの型である」という確認項目が書き加えられています。死角そのものは残っているので、**見つけた死角を、レビューの項目に変えた**ことになります。
 
 ### レビューで確かめる事項を、一覧にする
 
-機械で守れない規則は、[アーキテクチャ概要](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/architecture.md) の「レビューで確かめる事項」に表としてまとめられています。抜粋します。
+機械で守れない規則は、[アーキテクチャ概要](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/architecture.md) の「レビューで確かめる事項」に表としてまとめられています。抜粋します。
 
 | 事項 | なぜ機械で守れないか |
 |---|---|
@@ -182,7 +182,7 @@ go-arch-lint には、関数に渡す値の型を追う検査(deepScan)があり
 - 「層を守ってください」という指示は、忘れられることがある。
 - 検査の失敗は、無視できない。しかもエラーの文面が、そのまま修正の指示になる。
 
-興味深いことに、これまでの3つのスライスで、構造の検査が検出した違反は**0件**と記録されています([完了時の記録](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/completion-records.md))。検査が無駄だったとも、検査や文書があったから守られたとも読めます。記録は、どちらとも断定していません。
+興味深いことに、これまでの3つのスライスで、構造の検査が検出した違反は**0件**と記録されています([完了時の記録](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/completion-records.md))。検査が無駄だったとも、検査や文書があったから守られたとも読めます。記録は、どちらとも断定していません。
 
 ## まとめ
 

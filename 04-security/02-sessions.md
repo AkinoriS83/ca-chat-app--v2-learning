@@ -1,6 +1,6 @@
 # セッションと資格
 
-ファイル: [`domain/credential.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/credential.go)、[`usecase/session.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/session.go)、決定は [ADR-0013](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0013-login-state.md)
+ファイル: [`domain/credential.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/credential.go)、[`usecase/session.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/session.go)、決定は [ADR-0013](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0013-login-state.md)
 
 ログインした後、「この要求は誰のものか」をどう見分けるか。このプロジェクトは、**推測できないトークンを Cookie に入れ、サーバー側で状態を持つ**、昔からある方式を選びました。
 
@@ -19,16 +19,20 @@ JWT のような署名つきトークンは、サーバーが状態を持たな�
 
 ## トークンの作り方と保管
 
-[`server/internal/domain/credential.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/credential.go#L18-L53)(L18〜L53)
+[`server/internal/domain/credential.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/credential.go#L20-L62)(L20〜L62)
 
 ```go
 // Credential は、資格。ログイン状態を示す資格と、確認のための資格は、同じ形である。
 //
 // サーバーが作る資格は、256ビットの乱数を、URL に使える Base64(詰め物なし、43文字)で表す。
 // 保管先には、資格そのものを置かず、変換した値(Digest)だけを置く(ADR-0013「保管する形」)。
+// 中身を取り出す操作は、Reveal だけである。ログと、書式の指定に、誤って渡した場合の扱いは、Secret と同じである(RL-26)。
 type Credential struct {
 	value string
 }
+
+// maskedCredential は、資格の代わりに書く文字列。
+const maskedCredential = "(資格)"
 
 // NewCredential は、乱数から、資格を作る。
 func NewCredential(entropy [32]byte) Credential {
@@ -41,6 +45,9 @@ func PresentedCredential(raw string) Credential { return Credential{value: raw} 
 
 // Reveal は、資格を、文字列で返す。渡してよいのは、Cookie と、案内の行き先だけである(RL-26)。
 func (c Credential) Reveal() string { return c.value }
+
+// Format は、どの書式でも、中身ではなく、決まった文字列を書く(fmt.Formatter の実装)。
+func (c Credential) Format(f fmt.State, _ rune) { _, _ = io.WriteString(f, maskedCredential) }
 
 // Digest は、資格を、一方向に変換する(SHA-256、16進の64文字)。
 func (c Credential) Digest() CredentialDigest {
@@ -70,7 +77,7 @@ func (d CredentialDigest) String() string { return d.value }
 
 ## Cookie の属性
 
-[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/operations.go#L174-L183)(L174〜L183)
+[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/operations.go#L174-L183)(L174〜L183)
 
 ```go
 // Cookie の属性(ADR-0013「Cookie の属性」)。HttpOnly と SameSite=Strict を付け、Domain を付けない。
@@ -141,7 +148,7 @@ sequenceDiagram
 
 `mark` はタブの JavaScript の変数にだけあり、`X-Session-Mark` ヘッダーで送られます。サーバーは Cookie から引いたセッションの `mark` と比べます。
 
-判定は、4つの条件を1つの `if` に並べただけです([`resolveSession`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/common.go#L48-L71))。どの条件で落ちても、応答は同じです。
+判定は、4つの条件を1つの `if` に並べただけです([`resolveSession`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/common.go#L48-L71))。どの条件で落ちても、応答は同じです。
 
 `mark` は秘密ではありません。これだけを知っていても何もできないので、WebSocket の URL に載せても問題ないと判断されています。
 

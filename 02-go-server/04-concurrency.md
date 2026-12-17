@@ -20,7 +20,7 @@ Go の `net/http` は、要求ごとに別のゴルーチンでハンドラー�
 
 ## Mutex: 判定と更新を、1つにまとめる
 
-[`server/internal/adapter/memratelimit/memratelimit.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/memratelimit/memratelimit.go#L52-L64)(L52〜L64)
+[`server/internal/adapter/memratelimit/memratelimit.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/memratelimit/memratelimit.go#L52-L64)(L52〜L64)
 
 ```go
 // Take は、keys のすべてが、上限に達していない場合にだけ、すべてに、at を加える。
@@ -40,7 +40,7 @@ func (l *Limiter) Take(_ context.Context, at time.Time, keys ...domain.RateKey) 
 
 もし「数を調べる `Count`」と「加える `Add`」を別々のメソッドにしていたら、2つの要求が同時に「まだ9回」と読み、両方が通ってしまいます。**check-then-act** と呼ばれる典型的な競合です。
 
-ロックの中で判定と更新をまとめて行うので、それは起きません。同時に64個のゴルーチンで `Take` を呼び、通ったのがちょうど上限の数であることを確かめるテストもあります([`TestTake_Concurrent`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/memratelimit/memratelimit_test.go#L118-L148))。
+ロックの中で判定と更新をまとめて行うので、それは起きません。同時に64個のゴルーチンで `Take` を呼び、通ったのがちょうど上限の数であることを確かめるテストもあります([`TestTake_Concurrent`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/memratelimit/memratelimit_test.go#L118-L148))。
 
 出力ポートの契約に「1つの操作として行う」と書いてあるのは、Redis などに差し替えても同じ保証を求めるためです。
 
@@ -52,7 +52,7 @@ func (l *Limiter) Take(_ context.Context, at time.Time, keys ...domain.RateKey) 
 
 ## チャネル: 数を制限する
 
-[`server/internal/adapter/argon2hasher/argon2hasher.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/argon2hasher/argon2hasher.go#L41-L61)(L41〜L61)
+[`server/internal/adapter/argon2hasher/argon2hasher.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/argon2hasher/argon2hasher.go#L41-L61)(L41〜L61)
 
 ```go
 // Hasher は、outport.SecretHasher の実装。
@@ -136,7 +136,7 @@ go func() {
 
 停止時に、開いているすべての接続が片付くのを待つために使っています。
 
-[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/handler.go#L101-L119)(L101〜L119)
+[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/handler.go#L101-L119)(L101〜L119)
 
 ```go
 // Close は、開いている配信の接続を閉じ、閉じ終わるのを、ctx が終わるまで待つ。サーバーを停止するときに呼ぶ。
@@ -162,7 +162,7 @@ func (h *Handler) Close(ctx context.Context) {
 
 `WaitGroup.Wait` には期限を付けられません。そこで、別のゴルーチンで待って結果をチャネルで受け、`ctx` の期限と競わせています。
 
-`Add` と「停止中か」の確認が同じロックの中にあるのも意図的です([`stream.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/stream.go#L98-L107))。別々にすると、`Wait` が終わった後に新しい接続が加わる隙間ができます。
+`Add` と「停止中か」の確認が同じロックの中にあるのも意図的です([`stream.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/stream.go#L98-L107))。別々にすると、`Wait` が終わった後に新しい接続が加わる隙間ができます。
 
 ## DB に任せる排他
 

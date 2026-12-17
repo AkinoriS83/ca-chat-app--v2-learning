@@ -1,6 +1,6 @@
 # レート制限
 
-ファイル: [`domain/ratelimit.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/domain/ratelimit.go)、[`memratelimit.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/memratelimit/memratelimit.go)、決定は [ADR-0015](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0015-rate-limit.md)
+ファイル: [`domain/ratelimit.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/ratelimit.go)、[`memratelimit.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/memratelimit/memratelimit.go)、決定は [ADR-0015](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0015-rate-limit.md)
 
 ## 何を、どれだけ制限するか
 
@@ -25,7 +25,7 @@
 | トークンバケット | 一定の速さで補充される枠から取る | 「遡って N 回」とは数え方が違う |
 | **スライディングウィンドウログ**(採用) | 要求の時刻を全部覚え、今から遡って数える | 覚える量が多い |
 
-[`server/internal/adapter/memratelimit/memratelimit.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/memratelimit/memratelimit.go#L30-L50)(L30〜L50)
+[`server/internal/adapter/memratelimit/memratelimit.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/memratelimit/memratelimit.go#L30-L50)(L30〜L50)
 
 ```go
 // count は、key の、at から遡って、Window の間(at-Window より後)に加えた時刻の数を返す。ロックを持って呼ぶ。
@@ -95,7 +95,7 @@ flowchart LR
 
 ## 送信元を、何で見分けるか
 
-[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/operations.go#L21-L29)(L21〜L29)
+[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/operations.go#L21-L29)(L21〜L29)
 
 ```go
 // source は、送信元を返す。接続の相手のアドレスから、ポートの番号を除いたものである。

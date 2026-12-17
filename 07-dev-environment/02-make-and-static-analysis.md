@@ -1,6 +1,6 @@
 # Make と静的検査
 
-ファイル: [`Makefile`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/Makefile)、[`.golangci.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/.golangci.yml)、[`eslint.config.js`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/eslint.config.js)、決定は [ADR-0008](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0008-check-and-test-tools.md)
+ファイル: [`Makefile`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/Makefile)、[`.golangci.yml`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/.golangci.yml)、[`eslint.config.js`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/eslint.config.js)、決定は [ADR-0008](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0008-check-and-test-tools.md)
 
 ## 入口は、1つにする
 
@@ -10,7 +10,7 @@ make check
 
 これだけで、すべての検査とテストが順に動きます。端末でも CI でも同じ命令です。「CI だけで落ちる」「端末だけで通る」を減らす、単純で効果の高い工夫です。
 
-[`Makefile`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/Makefile#L10-L24)(L10〜L24)
+[`Makefile`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/Makefile#L10-L24)(L10〜L24)
 
 ```makefile
 COMPOSE := docker compose
@@ -42,7 +42,7 @@ secrets:
 
 ### 後始末は、失敗しても行う
 
-[`Makefile`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/Makefile#L38-L43)(L38〜L43)
+[`Makefile`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/Makefile#L38-L43)(L38〜L43)
 
 ```makefile
 # サーバー: 自動テスト。保管のアダプターのテストは、同じテストを、SQLite と、PostgreSQL の、両方に対して行う(ADR-0011、ADR-0016)。
@@ -94,7 +94,7 @@ Go の書式は、言語に付属の `gofmt` が決めます。設定項目が�
 
 ## ESLint
 
-[`client/eslint.config.js`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/eslint.config.js#L22-L27)(L22〜L27)
+[`client/eslint.config.js`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/eslint.config.js#L22-L27)(L22〜L27)
 
 ```js
   {

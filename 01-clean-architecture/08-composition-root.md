@@ -1,6 +1,6 @@
 # 8. 組み立て
 
-ファイル: [`server/cmd/server/main.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/cmd/server/main.go)
+ファイル: [`server/cmd/server/main.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/cmd/server/main.go)
 
 ここまでの部品は、どれも自分では依存先を生成しません。ユースケースは出力ポートの「何か」を受け取り、ハンドラーは入力ポートの「何か」を受け取ります。では、その「何か」に本物を入れるのは誰でしょうか。
 
@@ -8,7 +8,7 @@
 
 ## build 関数
 
-[`server/cmd/server/main.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/cmd/server/main.go#L219-L254)(L219〜L254)
+[`server/cmd/server/main.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/cmd/server/main.go#L219-L254)(L219〜L254)
 
 ```go
 func build(ctx context.Context, opts options, logger *slog.Logger) (http.Handler, inport.Sweep, func(context.Context) error, error) {
@@ -83,7 +83,7 @@ go-arch-lint には、`import` だけでなく「関数にどの型の値を渡�
 
 ## DI コンテナを使わない
 
-依存の注入というと、専用のツールを思い浮かべるかもしれません。このプロジェクトは手で書いています([ADR-0002](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0002-server-language.md))。
+依存の注入というと、専用のツールを思い浮かべるかもしれません。このプロジェクトは手で書いています([ADR-0002](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0002-server-language.md))。
 
 | | 手で書く | DI コンテナ |
 |---|---|---|
@@ -101,7 +101,7 @@ go-arch-lint には、`import` だけでなく「関数にどの型の値を渡�
 
 許されている条件分岐は、起動時の指定に応じて部品を**選ぶ**ことだけです。
 
-[`server/cmd/server/main.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/cmd/server/main.go#L189-L211)(L189〜L211)
+[`server/cmd/server/main.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/cmd/server/main.go#L189-L211)(L189〜L211)
 
 ```go
 // openStores は、起動時の指定に応じて、2つの保管先の、どちらか一方だけを開く(ADR-0011)。
@@ -137,7 +137,7 @@ PostgreSQL と SQLite のどちらを開くかを、ここで決めます。受�
 
 この分離のおかげで、通しのテストは**本番と同じ組み立て**を使えます。
 
-[`server/cmd/server/helpers_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/cmd/server/helpers_test.go#L99-L106)(L99〜L106)
+[`server/cmd/server/helpers_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/cmd/server/helpers_test.go#L99-L106)(L99〜L106)
 
 ```go
 clock := &testClock{at: t0}

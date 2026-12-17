@@ -6,7 +6,7 @@
 
 ### 通信を、思い通りに操る
 
-[`client/src/chat/chat.test.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/client/src/chat/chat.test.ts#L11-L19)(L11〜L19)
+[`client/src/chat/chat.test.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/src/chat/chat.test.ts#L11-L19)(L11〜L19)
 
 ```ts
 type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void };
@@ -55,7 +55,7 @@ expect(chat.getState().messages).toEqual([]);  // キャロルの画面に、ボ
 
 ### テストごとに、専用のサーバー
 
-[`e2e/tests/fixtures.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/e2e/tests/fixtures.ts#L76-L110)(L76〜L110)
+[`e2e/tests/fixtures.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/e2e/tests/fixtures.ts#L76-L110)(L76〜L110)
 
 ```ts
   // eslint-disable-next-line no-empty-pattern
@@ -112,7 +112,7 @@ Go のサーバーが単独の実行ファイルで、SQLite を内蔵してい�
 | 別々のブラウザ(別の人) | 別の `BrowserContext`。Cookie が独立している |
 | 同じブラウザの別のタブ | 同じ `BrowserContext` の、別の `Page` |
 
-[`e2e/tests/messaging.spec.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/e2e/tests/messaging.spec.ts#L27-L38)(L27〜L38)
+[`e2e/tests/messaging.spec.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/e2e/tests/messaging.spec.ts#L27-L38)(L27〜L38)
 
 ```ts
 test('WS-02: 相手が、会話を開いている間に送信すると、相手のタブに、操作なしに示される', async ({ browser, app, ui }) => {
@@ -140,11 +140,11 @@ page.getByLabel(t.contact)
 
 CSS クラスや ID ではなく、**利用者に見えるもの**で探します。見た目の変更に強く、ラベルが欠けていれば落ちるので、アクセシビリティの最低限の検査にもなります。
 
-文言は、クライアントのコードを `import` せず、テスト側に書き写しています([`texts.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/e2e/tests/texts.ts))。重複ですが意図的です。同じ定義を使うと、文言が誤っていてもテストは「誤ったまま一致して」通ってしまうからです。
+文言は、クライアントのコードを `import` せず、テスト側に書き写しています([`texts.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/e2e/tests/texts.ts))。重複ですが意図的です。同じ定義を使うと、文言が誤っていてもテストは「誤ったまま一致して」通ってしまうからです。
 
 ### 2つの言語で、全部動かす
 
-[`e2e/playwright.config.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/e2e/playwright.config.ts#L21-L26)(L21〜L26)
+[`e2e/playwright.config.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/e2e/playwright.config.ts#L21-L26)(L21〜L26)
 
 ```ts
   // 表示言語ごとの組。ブラウザの言語の設定(locale)で、表示言語を決める(ML-D1)。
@@ -165,11 +165,11 @@ Playwright の `projects` で、同じテストをブラウザの言語設定 `j
 - **並行数は4まで。** 8にしたとき、メモリ 4 GB の端末で時間切れが起きた、という実測に基づく(設定ファイルのコメント)。ログインのたびに Argon2id が19 MiB 使うことも効いている。
 - **コンテキストを、テストごとに閉じる。** 閉じないと、後のテストほど遅くなる。
 
-配信のテストでは、WebSocket の接続が受け付けられるまで待つ補助関数([`streamAccepted`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/e2e/tests/fixtures.ts#L189-L201))を用意しています。「接続が確立する前に送られて、届かなかった」という不安定さの芽を、時間ではなく**出来事**を待つことで摘んでいます。
+配信のテストでは、WebSocket の接続が受け付けられるまで待つ補助関数([`streamAccepted`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/e2e/tests/fixtures.ts#L189-L201))を用意しています。「接続が確立する前に送られて、届かなかった」という不安定さの芽を、時間ではなく**出来事**を待つことで摘んでいます。
 
 ## E2E に、どこまで任せるか
 
-E2E テストは、最も本物に近く、最も遅く、失敗の原因が最も絞りにくいテストです。このプロジェクトは、時間の経過、障害、競合を必要とする項目は E2E に割り当てず、内側のテストで確かめる方針です([ADR-0008](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/adr/0008-check-and-test-tools.md))。
+E2E テストは、最も本物に近く、最も遅く、失敗の原因が最も絞りにくいテストです。このプロジェクトは、時間の経過、障害、競合を必要とする項目は E2E に割り当てず、内側のテストで確かめる方針です([ADR-0008](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0008-check-and-test-tools.md))。
 
 E2E が受け持つのは、次のように**ブラウザを通さなければ分からない**ことです。
 

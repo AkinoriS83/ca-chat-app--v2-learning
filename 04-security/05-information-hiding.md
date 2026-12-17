@@ -8,7 +8,7 @@
 
 ### 登録の申し込み
 
-[`server/internal/usecase/registration.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/usecase/registration.go#L62-L84)(L62〜L84)
+[`server/internal/usecase/registration.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/registration.go#L62-L84)(L62〜L84)
 
 ```go
 // 3. 登録済みの場合は、申し込みを保管せず、登録済みであることを伝える案内を送る。
@@ -64,7 +64,7 @@ return nil
 
 ## エラーの応答に、内部を見せない
 
-[`server/internal/adapter/httpapi/response.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/server/internal/adapter/httpapi/response.go#L197-L199)(L197〜L199)
+[`server/internal/adapter/httpapi/response.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/response.go#L197-L199)(L197〜L199)
 
 ```go
 	h.cfg.Logger.Error("処理に失敗した", "route", route, "source", source(r), "error", err.Error())
@@ -124,4 +124,4 @@ flowchart LR
 
 ## 個人データの棚卸し
 
-[`docs/personal-data.md`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/24e8fc1/docs/personal-data.md) に、取得する個人データの項目、用途、保管先、消える時点が一覧になっています。項目を増やす変更では、同じ変更の中でこの表も直すという決まりです。雛形を使ってサービスを作る人が、プライバシーポリシーを書く材料になります。
+[`docs/personal-data.md`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/personal-data.md) に、取得する個人データの項目、用途、保管先、消える時点が一覧になっています。項目を増やす変更では、同じ変更の中でこの表も直すという決まりです。雛形を使ってサービスを作る人が、プライバシーポリシーを書く材料になります。
