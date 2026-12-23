@@ -23,7 +23,7 @@ if got != want {
 
 入力と期待値を表にして、ループで回します。
 
-[`server/internal/usecase/send_message_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/send_message_test.go#L96-L131)(L96〜L131)
+[`server/internal/usecase/send_message_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/usecase/send_message_test.go#L97-L132)(L97〜L132)
 
 ```go
 // 拒否の理由と、拒否のときに、保管と配信を呼ばないこと(WS-07、WS-08、WS-09、RL-25、WS-D2)。
@@ -96,7 +96,7 @@ func openSQLite(t *testing.T, location string) *Store {
 | `httptest.NewRecorder` | ネットワークを通さず、ハンドラーを直接呼ぶ | 操作の API。送信元アドレスを自由に設定できる |
 | `httptest.NewServer` | 実際にポートを開く | WebSocket |
 
-[`server/cmd/server/helpers_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/cmd/server/helpers_test.go#L207-L238)(L207〜L238)
+[`server/cmd/server/helpers_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/cmd/server/helpers_test.go#L243-L274)(L243〜L274)
 
 ```go
 // do は、要求を送る。mark は、タブが示す、見分ける値である。応答の Set-Cookie を、ブラウザの Cookie に反映する。
@@ -139,16 +139,44 @@ IP アドレスの `198.51.100.x` は、文書やテストでの使用のため�
 
 ## 時刻を進める
 
+通しのテストは、組み立ての関数 `build` に、進められる時計(`testClock`)の `now` を渡します。「14日後」は、`clock.advance(14 * 24 * time.Hour)` の1行です。
+
+時間の経過を `time.Sleep` で待たないのが原則です。遅くなるうえ、機械が混んでいると失敗します。
+
+定期処理も、1分や1秒を待つのではなく、入力ポートの口を直接呼びます。
+
+[`server/cmd/server/helpers_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/cmd/server/helpers_test.go#L150-L163)(L150〜L163)
+
 ```go
-clock := &testClock{at: t0}
-handler, sweep, cleanup, err := build(ctx, options{ /* … */ now: clock.now }, logger)
-// …
-clock.advance(14 * 24 * time.Hour)   // 14日後
+// runSweep は、定期的な処理の口を、直接呼ぶ。
+func (a *app) runSweep() {
+	a.t.Helper()
+	if err := a.sweep.Execute(context.Background(), inport.SweepInput{}); err != nil {
+		a.t.Fatalf("定期的な処理が、失敗した: %v", err)
+	}
+}
+
+// passTime は、時刻を d だけ進め、時間の経過による、プレゼンスの変化を進める口を、直接呼ぶ。
+func (a *app) passTime(d time.Duration) {
+	a.t.Helper()
+	a.clock.advance(d)
+	a.advance.Execute(context.Background(), inport.AdvancePresenceInput{})
+}
 ```
 
-`time.Sleep` を使わないのが鉄則です。遅くなるうえ、機械が混んでいると失敗します。
+`build` は、ハンドラーと一緒に、2つの定期処理の口(`sweep` と `advance`)を返します。本番では `interval` アダプターが1分ごと、1秒ごとに呼ぶ口を、テストは好きな時点で呼べます。「決まった間隔で呼ばれるか」は `interval` のテスト、「呼ばれたら何をするか」はユースケースのテスト、と分けてあるから可能なのです。
 
-定期処理も、1分待つのではなく `sweep.Execute` を直接呼びます。「1分ごとに呼ばれるか」は `interval` のテスト、「呼ばれたら何をするか」はユースケースのテスト、と分けてあるから可能なのです。
+### 時計を渡せないところ
+
+時計を差し替えられるのは、時刻を `now` から受け取るコードだけです。そうでないところでは、実時間の短い待ちが残っています。どれも、理由がコメントに書かれています。
+
+| 場所 | 待つもの | 時計を渡せない理由 |
+|---|---|---|
+| 通しのテストの `laterThan`(3ミリ秒) | 送信の日時が、前の送信と同じミリ秒にならないこと | 送信の日時は、保管アダプターが保管の時点で決める。設計上の例外で、`now` を通らない |
+| ハンドラーの、配信の接続のテスト | 合図や ping が、決まった間隔で送られること | 実時間で刻むタイマーを使う。テストは、ハンドラーの非公開の項目(`aliveInterval` など)を短い値に替えて、待ちを縮める |
+| 通しのテストの `passTimeAfterClose`(5ミリ秒を20回) | 接続を閉じた後の解除が、済むこと | 解除は、別のゴルーチンで進み、済んだことを外から知る手段がない |
+
+3つ目が、もっとも扱いにくい種類です。これが何を確かめられなくするかは、[層ごとのテスト](../01-clean-architecture/10-testing-by-layer.md#通しのテストでは確かめきれないもの) で扱いました。
 
 ## 「届かない」ことを確かめる
 
@@ -160,11 +188,11 @@ clock.advance(14 * 24 * time.Hour)   // 14日後
 2. アリスがキャロルに送る(届くはず)。
 3. キャロルに**最初に届いた**ものが 2 であれば、1 は届いていない。
 
-待ち時間はほぼゼロで、判定も確実です。E2E テストでも同じ手法が使われています([`security.spec.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/e2e/tests/security.spec.ts#L50-L72))。
+待ち時間はほぼゼロで、判定も確実です。E2E テストでも同じ手法が使われています([`security.spec.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/e2e/tests/security.spec.ts#L50-L72))。「プレゼンスの変化が、まだ届いていない」ことも、後からメッセージを送り、それが先に届くことで確かめています([`wantNoPresence`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/cmd/server/presence_test.go#L24-L32))。
 
 ## 2つの DB に、同じテストを
 
-[`server/internal/adapter/sqlstore/targets_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/targets_test.go#L60-L66)(L60〜L66)
+[`server/internal/adapter/sqlstore/targets_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/sqlstore/targets_test.go#L60-L66)(L60〜L66)
 
 ```go
 // onEachStore は、test を、保管先ごとの、サブテストとして、順に呼ぶ。

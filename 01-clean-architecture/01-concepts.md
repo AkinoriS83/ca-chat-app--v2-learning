@@ -80,7 +80,7 @@ flowchart TB
 
 実物を見ます。ユースケースが使う保管のインターフェイスは、ユースケースの層の中にあります。
 
-[`server/internal/usecase/outport/outport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/outport/outport.go#L65-L76)(L65〜L76)
+[`server/internal/usecase/outport/outport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/usecase/outport/outport.go#L65-L77)(L65〜L77)
 
 ```go
 // MessageStore は、メッセージと、会話を保管する。
@@ -92,8 +92,9 @@ type MessageStore interface {
 	// 同じ送信を、既に保管していた場合は、新たに保管せず、最初に保管したメッセージを返し、created は false になる。
 	Save(ctx context.Context, draft domain.Draft) (msg domain.Message, created bool, err error)
 	// Latest は、会話の、最新のメッセージから遡って、limit 件までを、会話の順序(古いものが先)で返す。
-	// 会話が成立していない場合は、空を返す。
-	Latest(ctx context.Context, pair domain.Pair, limit int) ([]domain.Message, error)
+	// before を指定した場合は、位置が、before より小さいメッセージだけを、対象とする。その位置のメッセージは、なくてもよい。
+	// before が nil の場合は、起点がない。会話が成立していない場合は、空を返す。
+	Latest(ctx context.Context, pair domain.Pair, before *int64, limit int) ([]domain.Message, error)
 }
 ```
 
@@ -106,7 +107,7 @@ msg, created, err := uc.store.Save(ctx, domain.Draft{Pair: pair, Sender: actor.I
 
 実装は外側にあります。`var _ 型 = 値` は「`Messages` がインターフェイスを満たすことをコンパイル時に確かめる」という Go の書き方です。
 
-[`server/internal/adapter/sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/store.go#L78-L87)(L78〜L87)
+[`server/internal/adapter/sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/sqlstore/store.go#L79-L88)(L79〜L88)
 
 ```go
 // Messages は、outport.MessageStore の実装。
@@ -168,7 +169,7 @@ $ go list -deps ./internal/adapter/httpapi | grep ca-chat
 |---|---|
 | 規則が1か所にまとまる | 送信の判定順序は `send_message.go` の `Execute` を上から読めば分かる |
 | 外側なしでテストできる | ドメインとユースケースのテストは、DB もネットワークも使わずに終わる |
-| 詳細を後から変えられる | SQLite だけだった保管先に PostgreSQL を加え、後に2つのアダプターを1つに統合した。統合では、出力ポート、ユースケース、ハンドラーを1行も変えていない([O-12](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/observations.md)) |
+| 詳細を後から変えられる | SQLite だけだった保管先に PostgreSQL を加え、後に2つのアダプターを1つに統合した。統合では、出力ポート、ユースケース、ハンドラーを1行も変えていない([O-12](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/observations.md)) |
 | 読む範囲を絞れる | ハンドラーを直すときに読むのは、入力ポートの定義まで |
 
 もちろん代償もあります。層をまたぐ変更では直すファイルが増え、データの詰め替えが要ります。どの程度のコストだったのかは [コストと教訓](12-tradeoffs.md) で、実測値とともに見ます。

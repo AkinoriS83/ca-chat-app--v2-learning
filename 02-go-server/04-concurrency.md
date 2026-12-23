@@ -9,7 +9,7 @@ Go の `net/http` は、要求ごとに別のゴルーチンでハンドラー�
 | 場所 | 状態 | 守り方 |
 |---|---|---|
 | `memratelimit` | 要求の時刻 | `sync.Mutex` |
-| `memdelivery` | 配信の宛先 | `sync.RWMutex` |
+| `memdelivery` | 配信の宛先、利用者ごとの状態(オンラインかどうかと、猶予) | `sync.RWMutex` |
 | `argon2hasher` | 計算の枠 | 容量つきチャネル |
 | `httpapi.Handler` | 開いている接続、停止中か | `sync.Mutex`、`sync.WaitGroup` |
 | `httpapi.streamSink` | 接続ごとの待ち行列 | チャネル、`sync.Once` |
@@ -20,7 +20,7 @@ Go の `net/http` は、要求ごとに別のゴルーチンでハンドラー�
 
 ## Mutex: 判定と更新を、1つにまとめる
 
-[`server/internal/adapter/memratelimit/memratelimit.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/memratelimit/memratelimit.go#L52-L64)(L52〜L64)
+[`server/internal/adapter/memratelimit/memratelimit.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/memratelimit/memratelimit.go#L52-L64)(L52〜L64)
 
 ```go
 // Take は、keys のすべてが、上限に達していない場合にだけ、すべてに、at を加える。
@@ -40,19 +40,73 @@ func (l *Limiter) Take(_ context.Context, at time.Time, keys ...domain.RateKey) 
 
 もし「数を調べる `Count`」と「加える `Add`」を別々のメソッドにしていたら、2つの要求が同時に「まだ9回」と読み、両方が通ってしまいます。**check-then-act** と呼ばれる典型的な競合です。
 
-ロックの中で判定と更新をまとめて行うので、それは起きません。同時に64個のゴルーチンで `Take` を呼び、通ったのがちょうど上限の数であることを確かめるテストもあります([`TestTake_Concurrent`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/memratelimit/memratelimit_test.go#L118-L148))。
+ロックの中で判定と更新をまとめて行うので、それは起きません。同時に64個のゴルーチンで `Take` を呼び、通ったのがちょうど上限の数であることを確かめるテストもあります([`TestTake_Concurrent`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/memratelimit/memratelimit_test.go#L118-L148))。
 
 出力ポートの契約に「1つの操作として行う」と書いてあるのは、Redis などに差し替えても同じ保証を求めるためです。
 
 ## RWMutex: 読む側を並行させる
 
-`memdelivery` は、配信(読むだけ)が頻繁で、登録と解除(書く)はまれです。`RWMutex` なら、読む側同士は互いに待ちません。
+`memdelivery` は、配信の宛先を引く操作と、状態の取得(読むだけ)を `RLock` で、登録、解除、状態の更新(書く)を `Lock` で守ります。`RWMutex` なら、読む側同士は互いに待ちません。送信のたびに走る「宛先を引く」が、ほかの送信を待たせずに済みます。
 
 集めてから、ロックを放し、それから呼ぶ。この手順の理由は [出力側アダプター](../01-clean-architecture/07-outbound-adapters.md#ロックを持ったまま外へ出ない) で説明しました。
 
+### ロックの中で、渡された関数を実行する
+
+同じロックは、利用者ごとの状態(オンラインかどうかと、猶予)も守っています。「接続の登録を増やす・減らす」ことと、「ほかに登録が残っているかを見て、状態を決める」ことは、`Take` と同じ理由で、分けられません。間に別の出来事が入ると、数え誤ります。
+
+ただし、`Take` と違う点があります。判定の中身です。`Take` の判定は「上限に達しているか」という比較1つでした。こちらは、猶予、ログイン状態の有効期限、番号の進め方を含む、状態の変わり方の全体で、ドメインの規則です。アダプターに書けば、規則が外側の層に出ます。かといって、ユースケースが状態を読んで、決めて、書き戻す形にすると、読むことと書くことの間に隙間ができます([ADR-0024](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/adr/0024-presence-state.md)「検討した代替案」)。
+
+そこで、**何をするかは内側が関数として作り、どの排他の中で実行するかは外側が決める**形にしています。ユースケースが、ドメインの変わり方に時刻を入れた関数(`outport.PresenceStep`)を渡し、アダプターは、ロックの中でそれを呼んで、返った状態に置き換えます。
+
+[`server/internal/adapter/memdelivery/memdelivery.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/memdelivery/memdelivery.go#L79-L84)(L79〜L84)
+
+```go
+// apply は、利用者の状態に、step を当てて、置き換える。ロックを持って呼ぶ。
+func (r *Registry) apply(user domain.UserID, step outport.PresenceStep) (domain.Presence, bool) {
+	next, changed := step(r.presences[user])
+	r.presences[user] = next
+	return next, changed
+}
+```
+
+アダプターは、状態の中を見ず、時刻も取得しません。
+
+ロックを持ったまま、よそのコードを呼ぶのは、ふつうは避けることです。すぐ上の「集めてから、放して、呼ぶ」は、そのための手順でした。ここで許しているのは、渡す関数に約束を課しているからです([`outport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/usecase/outport/outport.go#L179-L184) のコメント)。
+
+- 出力ポートを呼ばない。
+- 待つ処理を行わない。
+- 同じ状態には、同じ結果を返す。
+
+破ると、状態を変える操作がすべて止まりえます。この約束は、型にも検査の道具にも確かめられず、コメントと、レビューで確かめる事項になっています。今の関数は4つで、どれも、ドメインのメソッドを1つ呼ぶだけです([`usecase/presence.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/usecase/presence.go#L13-L36))。
+
+ロックの中に残したのは、メモリの上の短い計算だけです。変化を相手に届ける処理(保管先から会話の相手を引いて、口へ渡す)は、操作が戻った**後**に、ユースケースが行います。
+
+### タイマーを持たずに、時間の経過を扱う
+
+「接続が切れてから30秒たったら、オフラインにする」を素直に書くと、利用者ごとにタイマーを持ち、戻ってきたら止める、という形になります。このプロジェクトは、タイマーをどこにも持ちません。1つのゴルーチンが、1秒ごとに `AdvancePresence` を呼び、アダプターは、保持しているすべての状態に「今の時刻まで進める」関数を当てて、変化があった利用者を返します。
+
+[`server/internal/adapter/memdelivery/memdelivery.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/memdelivery/memdelivery.go#L176-L187)(L176〜L187)
+
+```go
+// AdvancePresence は、保持している、すべての利用者の状態に、step を当て、変化があった利用者と、その状態を返す。
+func (r *Registry) AdvancePresence(step outport.PresenceStep) map[domain.UserID]domain.Presence {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	turned := make(map[domain.UserID]domain.Presence)
+	for user := range r.presences {
+		if after, changed := r.apply(user, step); changed {
+			turned[user] = after
+		}
+	}
+	return turned
+}
+```
+
+状態を動かす入口は、登録も、解除も、時間の経過も、「ロックを取って、関数を当てる」という同じ形になります。アダプターにタイマーを持たせる案は、アダプターが時刻を扱うことになり、時間を進めるテストのために、タイマーを差し替える仕組みも要るとして、採られませんでした([ADR-0024](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/adr/0024-presence-state.md)「検討した代替案」)。時刻は関数の中に入っているので、テストは、渡す時刻を進めるだけです。代わりに、変化が届くのは、最大で間隔の分(1秒)遅れます。
+
 ## チャネル: 数を制限する
 
-[`server/internal/adapter/argon2hasher/argon2hasher.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/argon2hasher/argon2hasher.go#L41-L61)(L41〜L61)
+[`server/internal/adapter/argon2hasher/argon2hasher.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/argon2hasher/argon2hasher.go#L41-L61)(L41〜L61)
 
 ```go
 // Hasher は、outport.SecretHasher の実装。
@@ -103,7 +157,7 @@ s.once.Do(func() { close(s.overflow) })
 
 ```go
 select {
-case s.queue <- out:      // 入れられたら入れる
+case s.queue <- frame:    // 入れられたら入れる
 default:                  // いっぱいなら、待たずにこちら
 	s.once.Do(func() { close(s.overflow) })
 }
@@ -132,11 +186,40 @@ go func() {
 
 `case <-ctx.Done()` があるおかげで、接続が普通に閉じた場合もこのゴルーチンは終わります。これを忘れると、ゴルーチンが残り続けます(ゴルーチンリーク)。**ゴルーチンを起動するときは、必ず終わる条件を書く**のが鉄則です。
 
+同じ `stop` を呼ぶゴルーチンが、もう1つあります。間隔ごとに ping を送り、応答がなくなると戻る関数を動かすものです([WebSocket](03-websocket.md#届かなくなった接続を見つける))。
+
+```go
+go func() {
+	h.pingUntilUnreachable(ctx, conn)   // 応答がなくなるか、ctx が終わると、戻る
+	stop()
+}()
+```
+
+こちらも、`ctx` が終われば戻るので、残りません。ping の1回ごとの期限は、`context.WithTimeout(ctx, h.pingTimeout)` で、接続の `ctx` から作っています。接続が終われば、応答を待つのもやめます。
+
+### 取り消しを、あえて伝えない
+
+逆に、取り消しを切り離す箇所が1つあります。プレゼンスの変化を相手に届ける手順です。
+
+[`server/internal/usecase/presence.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/usecase/presence.go#L51-L57)(L51〜L57)
+
+```go
+// 状態は、既に変わっている。要求が終わったこと(端末が、応答を待たずに接続を切った、など)で、変化が届かなくならないように、
+// ctx の取り消しを外して使う。
+func (a presenceAnnouncer) announce(ctx context.Context, user domain.UserID, after domain.Presence, changed bool) {
+	if !changed {
+		return
+	}
+	ctx = context.WithoutCancel(ctx)
+```
+
+状態は、アダプターの中で既に変わっています。ここで、要求の `ctx` が取り消されたからと相手を引くのをやめると、「状態は変わったのに、誰にも届かない」ことになります。そこで、`context.WithoutCancel` で、取り消しを外した `ctx` に替えています。後戻りできない処理の続きに使う形です。
+
 ## WaitGroup: 終わりを待つ
 
 停止時に、開いているすべての接続が片付くのを待つために使っています。
 
-[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/handler.go#L101-L119)(L101〜L119)
+[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/httpapi/handler.go#L116-L134)(L116〜L134)
 
 ```go
 // Close は、開いている配信の接続を閉じ、閉じ終わるのを、ctx が終わるまで待つ。サーバーを停止するときに呼ぶ。
@@ -162,7 +245,7 @@ func (h *Handler) Close(ctx context.Context) {
 
 `WaitGroup.Wait` には期限を付けられません。そこで、別のゴルーチンで待って結果をチャネルで受け、`ctx` の期限と競わせています。
 
-`Add` と「停止中か」の確認が同じロックの中にあるのも意図的です([`stream.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/stream.go#L98-L107))。別々にすると、`Wait` が終わった後に新しい接続が加わる隙間ができます。
+`Add` と「停止中か」の確認が同じロックの中にあるのも意図的です([`stream.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/httpapi/stream.go#L123-L132))。別々にすると、`Wait` が終わった後に新しい接続が加わる隙間ができます。
 
 ## DB に任せる排他
 
@@ -173,6 +256,7 @@ func (h *Handler) Close(ctx context.Context) {
 | 会話は2人に1つ、送信は1件 | DB の一意制約 | はい |
 | 会話内の連番 | DB の行ロック | はい |
 | レート制限 | メモリの Mutex | いいえ(出力ポートごと差し替える) |
+| 配信の宛先、オンラインかどうか | メモリの RWMutex | いいえ(同上) |
 
 詳しくは [トランザクションと同時実行](../03-database/03-transactions.md) へ。
 

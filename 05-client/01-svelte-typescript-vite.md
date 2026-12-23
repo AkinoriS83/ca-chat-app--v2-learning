@@ -1,6 +1,6 @@
 # Svelte・TypeScript・Vite
 
-ディレクトリ: [`client/`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/v0.1.0/client)、決定は [ADR-0004](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0004-client.md)
+ディレクトリ: [`client/`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/v0.1.1/client)、決定は [ADR-0004](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/adr/0004-client.md)
 
 ## 構成
 
@@ -28,7 +28,7 @@ SvelteKit(サーバー側の描画や経路を備えた上位のフレームワ�
 
 `.svelte` ファイルは、スクリプト・マークアップ・スタイルを1つにまとめたものです。
 
-[`client/src/ui/Composer.svelte`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/src/ui/Composer.svelte#L1-L34)(L1〜L34)
+[`client/src/ui/Composer.svelte`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/client/src/ui/Composer.svelte#L1-L34)(L1〜L34)
 
 ```svelte
 <script lang="ts">
@@ -77,13 +77,13 @@ SvelteKit(サーバー側の描画や経路を備えた上位のフレームワ�
 | `onsubmit={submit}` | イベントの処理 |
 | `{#if …}`、`{#each … as x (key)}`、`{#key …}` | 条件、繰り返し、作り直し |
 
-`$` で始まるものは **runes** と呼ばれる、Svelte 5 の書き方です。以前の版の `export let` や `$:` とは違います。古い記事や AI の生成するコードには旧い書き方が混じるので、[`svelte.config.js`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/svelte.config.js) で `runes: true` を指定し、旧い書き方をエラーにしています。
+`$` で始まるものは **runes** と呼ばれる、Svelte 5 の書き方です。以前の版の `export let` や `$:` とは違います。古い記事や AI の生成するコードには旧い書き方が混じるので、[`svelte.config.js`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/client/svelte.config.js) で `runes: true` を指定し、旧い書き方をエラーにしています。
 
 ### 状態と結び付ける
 
 アプリの状態は、Svelte の外にある `Chat` クラスが持ちます。それを画面につなぐのが次の箇所です。
 
-[`client/src/ui/App.svelte`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/src/ui/App.svelte#L22-L41)(L22〜L41)
+[`client/src/ui/App.svelte`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/client/src/ui/App.svelte#L24-L43)(L24〜L43)
 
 ```svelte
   // 状態は、変わるたびに、新しい値として受け取る。
@@ -130,12 +130,23 @@ SvelteKit(サーバー側の描画や経路を備えた上位のフレームワ�
 - エラーは `role="alert"` で、読み上げソフトに伝わる。
 - 自分のメッセージは、位置と色だけでなく、送信者名でも区別できる。
 - 言語の選択ボタンは `aria-pressed` で状態を示し、それぞれに `lang` を付けている。
+- 一覧の中の、開いている会話は `aria-current` で示す。
+- 相手がオンラインかどうかは、**文言**で示す。印は添えるだけで、塗りつぶした円と空の輪という形でも見分けられる。色だけに頼らない。
+
+「何を読み上げさせるか」も設計のうちです。
+
+| 出来事 | 扱い |
+|---|---|
+| 接続が切れた、戻った | `role="status"` の領域で知らせる。画面の上では、切断の表示が消えることが「戻った」の表示なので、戻ったことは、画面には見えない文言を置いて、読み上げにだけ伝える |
+| 相手のオンライン・オフラインが変わった | 知らせの領域にしない。今の状態は文言として読めるが、変わるたびに読み上げさせることはしない |
+
+`role="status"` の領域は、チャットの画面にいる間ずっと置いておき、中身だけを替えています。領域を中身と同時に加えると、読み上げる道具に伝わらないことがあるためです([`App.svelte`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/client/src/ui/App.svelte#L108-L118) のコメント)。
 
 E2E テストが `getByRole` や `getByLabel` で要素を探すので、これらが欠けるとテストも書けません。**アクセシビリティとテストのしやすさは、同じ方向を向いています。**
 
 ## TypeScript の設定
 
-[`client/tsconfig.json`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/tsconfig.json#L1-L16)(L1〜L16)
+[`client/tsconfig.json`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/client/tsconfig.json#L1-L16)(L1〜L16)
 
 ```json
 {
@@ -164,7 +175,7 @@ E2E テストが `getByRole` や `getByLabel` で要素を探すので、これ�
 
 `fetch` で受け取った JSON は、型が付いていても中身の保証がありません。`as Message` と書けば、検査を黙らせるだけです。このプロジェクトは、実行時に形を確かめる関数(型ガード)を書いています。
 
-[`client/src/api/transport.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/src/api/transport.ts#L16-L43)(L16〜L43)
+[`client/src/api/transport.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/client/src/api/transport.ts#L27-L54)(L27〜L54)
 
 ```ts
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -201,7 +212,7 @@ function isMessage(value: unknown): value is Message {
 
 ## Vite と依存物の固定
 
-[`client/vite.config.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/client/vite.config.ts#L1-L11)(L1〜L11)
+[`client/vite.config.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/client/vite.config.ts#L1-L11)(L1〜L11)
 
 ```ts
 import { svelte } from '@sveltejs/vite-plugin-svelte';

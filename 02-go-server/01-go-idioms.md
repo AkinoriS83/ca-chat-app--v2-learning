@@ -4,13 +4,13 @@
 
 ## なぜ Go か
 
-[ADR-0002](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0002-server-language.md) が挙げる理由のうち、Clean Architecture との相性に関わるのは次の点です。
+[ADR-0002](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/adr/0002-server-language.md) が挙げる理由のうち、Clean Architecture との相性に関わるのは次の点です。
 
 - ディレクトリ1つがパッケージ1つで、依存がすべて `import` に現れる。層の規則を機械的に検査しやすい。
 - 循環する依存はコンパイルできない。
 - インターフェイスの実装を宣言しなくてよい。外側が内側のインターフェイスを満たすのに、特別な仕組みが要らない。
 
-標準ライブラリが充実しているのも特徴です。外部の依存物は、直接使うものが4つだけです([`go.mod`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/go.mod))。
+標準ライブラリが充実しているのも特徴です。外部の依存物は、直接使うものが4つだけです([`go.mod`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/go.mod))。
 
 | 依存物 | 用途 |
 |---|---|
@@ -81,7 +81,7 @@ if err != nil {
 - `errors.Is(err, outport.ErrHandleTaken)` は、包まれた中に**特定の値**があるかを調べる。
 - `errors.As(err, &rej)` は、包まれた中に**特定の型**があるかを調べ、取り出す。
 
-[`server/internal/usecase/registration.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/registration.go#L172-L184)(L172〜L184)
+[`server/internal/usecase/registration.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/usecase/registration.go#L172-L184)(L172〜L184)
 
 ```go
 // 5. 申し込みを使用済みにして、利用者を作る。規則は、Register の約束にある(RL-07、RL-08)。
@@ -123,7 +123,7 @@ defer slot.Release()
 
 控えめに使われています。たとえばハンドラーのテストの偽物です。
 
-[`server/internal/adapter/httpapi/fakes_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/fakes_test.go#L22-L35)(L22〜L35)
+[`server/internal/adapter/httpapi/fakes_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/httpapi/fakes_test.go#L22-L35)(L22〜L35)
 
 ```go
 // fakeOp は、結果を持たない口(登録の申し込み、資格の確認、登録の完了、ログアウト)に、共通の部分。

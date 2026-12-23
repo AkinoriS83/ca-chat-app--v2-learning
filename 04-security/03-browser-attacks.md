@@ -27,7 +27,7 @@
 
 ### 防御2: 標準ライブラリの CrossOriginProtection
 
-[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/handler.go#L86-L92)(L86〜L92)
+[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/httpapi/handler.go#L101-L107)(L101〜L107)
 
 ```go
 // 送信元の確認(WS-25、RL-30)。すべての要求を、Host、別のオリジンの順で確かめる。
@@ -52,7 +52,7 @@ Go 1.25 で加わった機能です。標準ライブラリのソースによる
 
 ### GET は守らなくてよいのか
 
-別サイトのページから履歴の取得(GET)を**送らせる**ことは、できてしまいます。しかし応答は**読めません**。ブラウザの同一オリジンポリシーが遮るからです。サーバーが CORS の許可ヘッダーを一切返さないので、例外もありません。
+別サイトのページから、履歴や会話の一覧の取得(GET)を**送らせる**ことは、できてしまいます。しかし応答は**読めません**。ブラウザの同一オリジンポリシーが遮るからです。サーバーが CORS の許可ヘッダーを一切返さないので、例外もありません。
 
 「CORS を設定しないと危険」と誤解されることがありますが、逆です。CORS は制限を**緩める**仕組みで、何も返さないのが最も厳しい状態です。
 
@@ -62,7 +62,22 @@ WebSocket には同一オリジンポリシーによる遮断がありません�
 
 したがって、サーバーが接続の時点で `Origin` を確かめる必要があります。このプロジェクトは、使っているライブラリの既定の動作に任せ、**許可する設定を何も加えない**ことで守っています(`websocket.Accept(w, r, nil)`)。`SameSite=Strict` も、二重の守りとして効きます。
 
-既定の動作に頼る場合は、それが変わったら気付けるようにテストを書いておくべきです([`TestStream_CrossOriginIsNotAccepted`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/stream_test.go#L125-L147))。
+既定の動作に頼る場合は、それが変わったら気付けるようにテストを書いておくべきです([`TestStream_CrossOriginIsNotAccepted`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/httpapi/stream_test.go#L125-L146))。
+
+### 確認が、副作用の後にある
+
+`Origin` の確認には、順序の上での弱点があります。[`handleStream`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/httpapi/stream.go#L109-L139) は、次の順に進みます。
+
+1. 配信の宛先として登録する(`Subscribe`)。Cookie と、[見分ける値](02-sessions.md#見分ける値-古いタブの問題)を確かめる。
+2. 接続を受け付ける(`websocket.Accept`)。ここで、ライブラリが `Origin` を確かめる。
+
+この順は変えられません。受け付けた後に登録すると、その隙間に届いたメッセージが欠けるからです([ADR-0022](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/adr/0022-recovery-sync.md))。すると、Cookie と見分ける値を揃えた要求は、別のオリジンからのものでも、**いったん登録されてから**拒否されます。接続は成り立たないので、メッセージは読まれません。しかし登録は利用者をオンラインにするので、その利用者は、拒否の後も猶予の30秒の間、会話の相手に「オンライン」と示されます。
+
+これを第三者のサイトが起こせないのは、見分ける値を読めないからです。この値は、ログインしたタブの JavaScript の変数にだけあります。つまり「第三者のサイトは、利用者をオンラインにできない」という性質は、`Origin` の確認ではなく、見分ける値に拠っています。
+
+ハンドラーが登録の前にも `Origin` を確かめる形は、採られませんでした。ライブラリと同じ判定を、もう1か所に書くことになるためです(開発者の判断、2026-12-23。[アーキテクチャ概要](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/architecture.md)「ハンドラー」)。
+
+確認より前に副作用が起きる箇所では、**どの前提がそれを無害にしているか**を突き止め、書き残しておく。前提が変わったときに、ここを見直せるようにするためです。
 
 ## DNS rebinding: 同一オリジンの前提を崩す
 
@@ -86,7 +101,7 @@ sequenceDiagram
 
 見破る手がかりは1つ。`Host` ヘッダーには `evil.example` と書かれています。
 
-[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/handler.go#L121-L142)(L121〜L142)
+[`server/internal/adapter/httpapi/handler.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/httpapi/handler.go#L136-L157)(L136〜L157)
 
 ```go
 // checkHost は、要求が宛てた名前(Host)が、受け付ける名前の、どれとも一致しない要求を、拒否する。
@@ -123,7 +138,7 @@ func hostName(hostport string) string {
 
 Svelte は、`{message.body}` と書いた値を自動で**文字として**表示します。HTML として埋め込むには `{@html …}` と明示する必要があり、このプロジェクトでは ESLint の規則(`svelte/no-at-html-tags`)で禁止しています。
 
-E2E テストは、実際のブラウザでタグやスクリプトを含む本文を送り、次を確かめます([`security.spec.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/e2e/tests/security.spec.ts#L17-L48))。
+E2E テストは、実際のブラウザでタグやスクリプトを含む本文を送り、次を確かめます([`security.spec.ts`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/e2e/tests/security.spec.ts#L17-L48))。
 
 - 入力した通りの文字として表示される。
 - 本文から要素が1つも作られていない。
@@ -137,7 +152,7 @@ E2E テストは、実際のブラウザでタグやスクリプトを含む本�
 
 CDN からスクリプトを読み込むと、その配信元が乗っ取られたときに、アプリの中で任意のコードが動きます。このプロジェクトは、すべてをビルド時にまとめ、実行時には外部から何も取得しません。
 
-[`check-external-refs.sh`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/scripts/check-external-refs.sh) が、ビルド結果に外部の URL が含まれていないかを検査します。フレームワークがエラー文に含む説明ページの URL など、読み込みに使われないものだけを、理由つきの一覧で許しています。
+[`check-external-refs.sh`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/scripts/check-external-refs.sh) が、ビルド結果に外部の URL が含まれていないかを検査します。フレームワークがエラー文に含む説明ページの URL など、読み込みに使われないものだけを、理由つきの一覧で許しています。
 
 ## まだないもの
 

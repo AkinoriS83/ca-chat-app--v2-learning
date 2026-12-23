@@ -43,27 +43,37 @@
 | 上限 | `RateLimit` | レート制限 |
 | 送信元 | `Source` | 接続元の IP アドレス |
 | 知らせ | `Notice` | サーバーからの通知(ログイン状態の無効化) |
+| 会話の一覧 | `ListConversations`、`ConversationDirectory` | 会話リスト。最後のメッセージが新しい順に並ぶ |
+| 起点 | `Before`、`After`、`Next` | ページングのカーソル。「この続きから」を表す値 |
+| 切断、復帰 | `Attempt`、`Sync`(クライアント) | 接続断と、再接続の後の再同期 |
+| 合図 | `streamAliveInterval`、`writeAlive` | ハートビート。届いていることを、サーバーがタブへ知らせる |
+| プレゼンス | `Presence`、`PresenceOutput` | オンラインかオフラインかの状態 |
+| 猶予 | `PresenceGrace` | 接続を失ってから、オフラインとするまでの待ち(30秒) |
+| 番号 | `Seq` | プレゼンスが変わるたびに増える連番。新旧を見分けるためのもの |
 
 ## ID の読み方
 
-コメントには、根拠となる文書の ID が付いています。例として [`send_message.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/send_message.go#L81-L82) の一節を見ます。
+コメントには、根拠となる文書の ID が付いています。例として [`send_message.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/usecase/send_message.go#L97) の一節を見ます。
 
 ```go
-// 6. 保管する。失敗した場合は、完了を返さず、配信を行わない(WS-27)。
+// 7. 保管する。失敗した場合は、完了を返さず、配信を行わない(WS-27)。
 ```
 
 この `WS-27` をたどると、ウォーキングスケルトンの仕様の「処理の途中で失敗した場合、システムは、安全な側に倒す。保管を終えていないメッセージに、完了を示さない…」という受け入れ基準に行き着きます。「なぜこの順番なのか」の答えがそこにあります。
 
 | 接頭辞 | 意味 | 定義している文書 |
 |---|---|---|
-| `WS-` | ウォーキングスケルトンの受け入れ基準 | [walking-skeleton.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/specs/walking-skeleton.md) |
-| `RL-` | 登録とログインの受け入れ基準 | [registration-login.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/specs/registration-login.md) |
-| `ML-` | 多言語対応の受け入れ基準 | [multilingual.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/specs/multilingual.md) |
-| `WS-D`、`RL-D`、`ML-D` | 仕様の中で決めた事項(D は Decision) | 同上 |
-| `UC-` | ユースケース | [use-cases.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/use-cases.md) |
-| `R-` | 全ユースケースに共通の規則 | [use-cases.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/use-cases.md) |
-| `SEC-` `AC-` `PERF-` `OPS-` `PRV-` | 非機能要件(セキュリティ、アクセス制御、性能、運用、プライバシー) | [project-plan.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/project-plan.md) |
-| `ADR-` | 設計判断の記録 | [adr/index.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/index.md) |
-| `O-` | 観察記録の項目 | [observations.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/observations.md) |
+| `WS-` | ウォーキングスケルトンの受け入れ基準 | [walking-skeleton.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/specs/walking-skeleton.md) |
+| `RL-` | 登録とログインの受け入れ基準 | [registration-login.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/specs/registration-login.md) |
+| `ML-` | 多言語対応の受け入れ基準 | [multilingual.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/specs/multilingual.md) |
+| `CL-` | 会話の一覧と履歴の受け入れ基準 | [conversation-list-history.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/specs/conversation-list-history.md) |
+| `RC-` | 切断からの復帰の受け入れ基準 | [reconnection.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/specs/reconnection.md) |
+| `PS-` | プレゼンスの受け入れ基準 | [presence.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/specs/presence.md) |
+| `WS-D`、`RL-D`、`ML-D`、`CL-D`、`RC-D`、`PS-D` | 仕様の中で決めた事項(D は Decision) | 同上 |
+| `UC-` | ユースケース | [use-cases.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/use-cases.md) |
+| `R-` | 全ユースケースに共通の規則 | [use-cases.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/use-cases.md) |
+| `SEC-` `AC-` `PERF-` `OPS-` `PRV-` | 非機能要件(セキュリティ、アクセス制御、性能、運用、プライバシー) | [project-plan.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/project-plan.md) |
+| `ADR-` | 設計判断の記録 | [adr/index.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/adr/index.md) |
+| `O-` | 観察記録の項目 | [observations.md](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/observations.md) |
 
 この資料では、ID だけを根拠として示すことは避け、必要な内容を本文に書いています。より深く知りたいときに ID をたどってください。

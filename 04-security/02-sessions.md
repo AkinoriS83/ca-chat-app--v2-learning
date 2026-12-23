@@ -1,6 +1,6 @@
 # セッションと資格
 
-ファイル: [`domain/credential.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/credential.go)、[`usecase/session.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/session.go)、決定は [ADR-0013](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0013-login-state.md)
+ファイル: [`domain/credential.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/domain/credential.go)、[`usecase/session.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/usecase/session.go)、決定は [ADR-0013](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/adr/0013-login-state.md)
 
 ログインした後、「この要求は誰のものか」をどう見分けるか。このプロジェクトは、**推測できないトークンを Cookie に入れ、サーバー側で状態を持つ**、昔からある方式を選びました。
 
@@ -19,7 +19,7 @@ JWT のような署名つきトークンは、サーバーが状態を持たな�
 
 ## トークンの作り方と保管
 
-[`server/internal/domain/credential.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/domain/credential.go#L20-L62)(L20〜L62)
+[`server/internal/domain/credential.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/domain/credential.go#L20-L62)(L20〜L62)
 
 ```go
 // Credential は、資格。ログイン状態を示す資格と、確認のための資格は、同じ形である。
@@ -77,7 +77,7 @@ func (d CredentialDigest) String() string { return d.value }
 
 ## Cookie の属性
 
-[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/httpapi/operations.go#L174-L183)(L174〜L183)
+[`server/internal/adapter/httpapi/operations.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/httpapi/operations.go#L175-L184)(L175〜L184)
 
 ```go
 // Cookie の属性(ADR-0013「Cookie の属性」)。HttpOnly と SameSite=Strict を付け、Domain を付けない。
@@ -109,13 +109,18 @@ http.SetCookie(w, &http.Cookie{
 
 ログインから14日で必ず切れます。操作するたびに延ばす方式(スライディング)ではありません。盗まれたトークンがいつまでも使い続けられるのを防げる反面、毎日使う人も2週間に1度はログインし直すことになります。
 
-期限切れの検出は、3か所で行われています。
+期限切れの検出は、4か所で行われています。
 
-| 場所 | いつ |
-|---|---|
-| `resolveSession` | 操作のたび |
-| `sessionSink.Deliver` | メッセージを届ける直前 |
-| `Sweep` | 1分ごと。期限切れを消して、開いているタブに知らせる |
+| 場所 | いつ | 何をするか |
+|---|---|---|
+| `resolveSession` | 操作のたび | 操作を拒否する |
+| `sessionSink` | メッセージやプレゼンスの変化を届ける直前 | 届けずに、無効になったことをタブに知らせる |
+| `Sweep` | 1分ごと | 期限切れの行を消して、開いているタブに知らせる |
+| `Presence.Elapsed`(ドメイン) | 1秒ごと(`AdvancePresence` が当てる) | 期限切れのセッションの接続を数えるのをやめ、ほかに接続がなければ利用者をオフラインにする |
+
+同じ「期限が切れた」でも、守るものが違うので検出する場所も違います。操作と配信は**その場で**止める必要があるので、使う時点で確かめます。DB の行の掃除は急がないので、1分ごとの定期処理に任せます。ただし、メッセージが届かないタブへの知らせはこの `Sweep` を待つため、最大で1分遅れます。
+
+4つ目は、プレゼンス(相手がオンラインかどうかの表示)のためのものです。期限が切れたのに「オンライン」と表示され続けては困るので、有効期限はオンラインかどうかの状態の側にも持たせ、時刻だけで判定できるようにしてあります([ADR-0024](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/adr/0024-presence-state.md))。
 
 ## ログインのたびに、新しいトークンを
 
@@ -148,7 +153,7 @@ sequenceDiagram
 
 `mark` はタブの JavaScript の変数にだけあり、`X-Session-Mark` ヘッダーで送られます。サーバーは Cookie から引いたセッションの `mark` と比べます。
 
-判定は、4つの条件を1つの `if` に並べただけです([`resolveSession`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/common.go#L48-L71))。どの条件で落ちても、応答は同じです。
+判定は、4つの条件を1つの `if` に並べただけです([`resolveSession`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/usecase/common.go#L48-L71))。どの条件で落ちても、応答は同じです。
 
 `mark` は秘密ではありません。これだけを知っていても何もできないので、WebSocket の URL に載せても問題ないと判断されています。
 
@@ -158,6 +163,9 @@ sequenceDiagram
 
 1. DB からセッションの行を消す。
 2. 同じセッションで開いているすべてのタブに、WebSocket で知らせる。タブはログイン画面に替わり、表示していた会話を消す。
-3. 応答で Cookie を破棄させる。
+3. ほかの端末に接続が残っていなければ、利用者をその場でオフラインにし、会話の相手に届ける。
+4. 応答で Cookie を破棄させる。
 
 写し取られたトークンも、1 の時点で無効になります。ブラウザの Cookie を消すだけの「見かけのログアウト」ではありません。
+
+3 には、タブを閉じただけの場合との違いがあります。接続が切れただけなら、ページの読み込み直しかもしれないので、30秒の猶予を置いてからオフラインにします。ログアウトは本人の明示的な操作なので、猶予を置きません(ほかの端末でログインしたままなら、オンラインのままです)。同じブラウザで別の人がログインして前のセッションが無効になる場合も、同じ扱いです。

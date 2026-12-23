@@ -17,7 +17,7 @@
 ```sh
 git clone https://github.com/AkinoriS83/ca-chat-app-v2.git ca-exercise
 cd ca-exercise
-git switch -c exercise v0.1.0
+git switch -c exercise v0.1.1
 cp .env.sample .env
 sh scripts/new-pg-password.sh "$HOME/.config/ca-chat-app-v2/pg-password"   # 既に作ってあれば、不要(失敗するだけで、上書きはしない)
 ```
@@ -52,18 +52,22 @@ go test ./internal/domain/... ./internal/usecase/... ./internal/adapter/httpapi 
 
 **A-5.** 将来メールで案内を送るようになったとき、変更が必要な層と、不要な層を挙げてください。
 
+**A-6.** 「接続がすべてなくなってから30秒で、オフラインにする」の30秒は、どこに書かれていますか。利用者の状態を保持している `memdelivery` パッケージ(テストを除く)で、時刻を取得したり比べたりしている箇所を探してください。いくつ見つかりますか。
+
 <details>
 <summary>答え</summary>
 
 **A-1.** ドメインの `domain/input.go`(`MaxDisplayNameLength` と `NewDisplayName`)です。クライアントには、規則を説明する**文言**(`ui/texts/ja.ts` の `fieldError.displayName`)だけがあり、判定はありません。サーバーの拒否を表示しています。クライアントが持つ検証の写しは、本文の長さの上限だけです。
 
-**A-2.** ユースケースの `read_history.go` の定数 `historyLimit` です。「一度に何件見せるか」は操作の規則であり、保管アダプターは `Latest(ctx, pair, limit)` の引数として受け取るだけです。SQL に書くと、件数を変えるために外側の詳細を直すことになります。
+**A-2.** ユースケースの `read_history.go` の定数 `historyLimit` です。「一度に何件見せるか」は操作の規則であり、保管アダプターは `Latest(ctx, pair, before, limit)` の引数として受け取るだけです。SQL に書くと、件数を変えるために外側の詳細を直すことになります。なお、ユースケースが渡しているのは `historyLimit+1` です。1件多く求めて、より古いメッセージが残っているかを判定しています。
 
 **A-3.** 例: ユースケースがどちらにも `ReasonLoginFailed` を返す。アカウントがない場合も `slot.Spend` で同じ量の計算をして、応答時間の差を縮める。連絡先ごとの失敗の数を、アカウントの有無にかかわらず数える。ハンドラーが同じ 401 と `login_failed` を返す。クライアントの文言も1種類。
 
 **A-4.** 0個です。`rejection` 関数(`httpapi/response.go`)だけが、理由と状態コードの対応を知っています。
 
 **A-5.** 必要なのは、出力側アダプター(新設か、`fileguidance` の拡張)と、組み立て。不要なのは、ドメイン、ユースケース、入力ポート、ハンドラー。出力ポートの `GuidanceSender` は「案内を送る」としか言っていないので、そのままで済む見込みです。
+
+**A-6.** 30秒は、ドメインの `domain/presence.go` の定数 `PresenceGrace` です。`memdelivery/memdelivery.go` には、時刻を扱う箇所が1つもありません(`time` パッケージを `import` していません)。状態をどう変えるかは、ユースケースが関数(`outport.PresenceStep`)にして渡し、アダプターは、ロックの中でそれを実行して、返った状態に置き換えるだけです。状態を持つのは外側、規則を持つのは内側、という分担を確かめられます。
 
 </details>
 
@@ -81,13 +85,15 @@ go test ./internal/domain/... ./internal/usecase/... ./internal/adapter/httpapi 
 
 **B-4.** `sqlstore/accounts.go` の `FindByHandle` を、`"… WHERE handle = '" + handle.String() + "'"` という連結に書き換える。
 
-**B-5.** `send_message.go` の `if created {` を外し、常に配信する。
+**B-5.** `send_message.go` の `if created {` を外し、常に配信する(使わなくなる `created` は、`_` で受ける)。
 
 **B-6.** `memratelimit.Limiter` から `Purge` メソッドを消す。
 
 **B-7.** `httpapi` に `type Pinger interface { Ping() error }` を定義し、`Config` に `Pinger` 型のフィールドを加える。`memratelimit` に `Ping` を持つ型を作り、`main.go` で直接そのフィールドに入れる。
 
 **B-8.** `session.go` の `slot.Spend(in.Secret)` を消す。
+
+**B-9.** `domain/presence.go` の `Elapsed` で、`at.Before(next.graceUntil)` を `!at.After(next.graceUntil)` に変える(猶予の終わりちょうどを、まだ猶予の内とする)。ドメインだけでなく、`cmd/server` の通しのテストが落ちるかどうかも予想してください。
 
 <details>
 <summary>結果</summary>
@@ -96,14 +102,17 @@ go test ./internal/domain/... ./internal/usecase/... ./internal/adapter/httpapi 
 |---|---|---|
 | B-1 | go-arch-lint | `Component httpapi shouldn't depend on …/usecase/outport`。ビルドは通る |
 | B-2 | golangci-lint(depguard) | go-arch-lint は通ってしまう。標準ライブラリは対象外のため |
-| B-3 | `TestNewPair_OrderIndependent` | コンパイルも検査も通る。規則の中身はテストでしか守れない |
+| B-3 | `TestNewPair_OrderIndependent` | コンパイルも検査も通る。規則の中身はテストでしか守れない。履歴、保管アダプター、通しのテストも、数多く落ちる。会話を1つに決める規則に、どれだけのものが寄りかかっているかが分かる |
 | B-4 | **コンパイラ** | `cannot use … (value of type string) as sqldb.statement value`。SQL の文を受け取る型が非公開のため。[詳しくはこちら](../03-database/01-drivers-and-query-port.md) |
 | B-5 | `TestSendMessage_SaveDetectsSameSend` | 「新たに保管していないのに、配信した」 |
 | B-6 | コンパイラ | `var _ outport.RateLimiter = …` の行で `missing method Purge` |
 | B-7 | **何も止めない** | 検査の死角。レビューで見つけるしかない([11章](11-enforcement.md#import-のない依存)) |
 | B-8 | `TestLogin_Failures` | 利用者から見た応答の内容は変わらない。呼び出しの順を確かめるテストだけが気付く |
+| B-9 | `TestPresence_GraceBoundary`(ドメイン)、`TestPresence_JoinAndGrace`(ユースケース)など | `memdelivery` のテストも2つ落ちる。**通しのテストは、すべて通る**。接続を閉じた後の処理が並行して進むため、通しのテストは「ちょうど30秒」を確かめられない([10章](10-testing-by-layer.md#通しのテストでは確かめきれないもの)) |
 
-B-3 と B-5 は「構造は正しいが、中身が間違っている」例です。構造の検査と、テストは、互いの代わりになりません。
+B-3 と B-5 は「構造は正しいが、中身が間違っている」例です。構造の検査と、テストは、互いの代わりになりません。B-9 は、テストどうしも互いの代わりにならないことを示しています。
+
+この結果は、`v0.1.1` の写しで、1問ずつ壊して確かめたものです。B-3、B-5、B-7、B-8、B-9 は、変更のたびに、すべてのテスト(PostgreSQL を含む)を実行しました。B-7 は、書式、静的検査、構造の検査も通っています。
 
 </details>
 
@@ -158,10 +167,10 @@ B-3 と B-5 は「構造は正しいが、中身が間違っている」例で�
 
 </details>
 
-解答例は [演習 C の解答例](14-exercise-solution.md) にあります。ビルド、構造の検査、静的検査、SQLite に対するテストを通ることを確かめたものです。
+解答例は [演習 C の解答例](14-exercise-solution.md) にあります。`v0.1.1` に対して、ビルド、構造の検査、静的検査、すべてのテスト(PostgreSQL と SQLite)が通ることを確かめたものです。
 
 ### 発展
 
-- 相手が会話を開いているとき、変更後の表示名はいつ伝わりますか。即時に伝えるなら、どのポートをどう変えますか。
-- 表示名の変更にレート制限を加えるなら、どの層の何を変えますか。
+- 相手の会話の一覧や、開いている会話に、変更後の表示名はいつ現れますか。一覧の取得が返す相手のプロフィールが、どこから来るかを確かめてください。即時に伝えるなら、どの境界をどう変えますか。プレゼンスの変化を相手へ届ける経路(`usecase/presence.go` の `presenceAnnouncer` と、`DeliveryRegistry.DeliverPresence`)が手本になります。届ける相手を、誰に限るべきかも考えてください。
+- 表示名の変更にレート制限を加えるなら、どの層の何を変えますか。送信にレート制限を加えたときの記録([12章](12-tradeoffs.md#機能の追加が1つか2つの層に閉じたo-17o-19o-21))と比べてください。
 - この変更で直したファイルを層ごとに数え、[12章の例](12-tradeoffs.md#項目を1つ通すのに何ファイル直すか)と比べてください。多いと感じましたか。

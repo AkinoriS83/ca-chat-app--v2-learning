@@ -33,7 +33,7 @@
 | 6 | [入力側アダプター](01-clean-architecture/06-inbound-adapters.md) | HTTP ハンドラー、WebSocket、定期処理 |
 | 7 | [出力側アダプター](01-clean-architecture/07-outbound-adapters.md) | 保管、ハッシュ、案内、レート制限、記録、配信 |
 | 8 | [組み立て](01-clean-architecture/08-composition-root.md) | 依存を手でつなぐ。DI コンテナを使わない選択 |
-| 9 | [処理を追いかける](01-clean-architecture/09-walkthroughs.md) | 送信、ログイン、配信の3つを、層をまたいで追跡する |
+| 9 | [処理を追いかける](01-clean-architecture/09-walkthroughs.md) | 送信、ログイン、配信、オフラインになるまでの4つを、層をまたいで追跡する |
 | 10 | [層ごとのテスト](01-clean-architecture/10-testing-by-layer.md) | 境界があると、何をどこで確かめられるか |
 | 11 | [構造を機械で守る](01-clean-architecture/11-enforcement.md) | 規則を破ると何が起きるか。検査が止められないもの |
 | 12 | [コストと教訓](01-clean-architecture/12-tradeoffs.md) | 実際に起きた妨げと助け、採用すべきかの判断材料 |
@@ -63,8 +63,9 @@
 
 ## この資料が基準にしているコード
 
-- タグ [`v0.1.0`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/v0.1.0)(コミット `9e0d9b9`)です。多言語対応の完了時点(コミット `24e8fc1`)に、下に挙げる2点の修正を加えたものです。コードへのリンクと行番号は、すべてこのタグに固定しています。その後の変更は反映されません。
-- コードの抜粋は、元のファイルから機械的に取り出したものです。`// …` で省略した抜粋と、解説のために書いた例は、その旨を本文に書いています。
-- 検査やテストの出力例は、`24e8fc1` のコードを写した場所で実際に動かして得たものです(Go 1.27.5、go-arch-lint 1.19.3、golangci-lint 2.16.0)。PostgreSQL に対するテスト、クライアントのテスト、E2E テストは、`make check` で通ることを確かめています(`24e8fc1` に、下の修正を加えた状態)。`v0.1.0` との差は、ドメインの2つのファイル(`input.go`、`credential.go`)とそのテスト、アーキテクチャ概要だけです。[演習 C の解答例](01-clean-architecture/14-exercise-solution.md)だけは、PostgreSQL に対して動かしていません。
-- この資料を作る過程で見つかった2点は、その後、本体に反映され、`v0.1.0` に含まれています。[秘密の値がログに出うる問題](01-clean-architecture/03-domain.md#落とし穴-string-を付けないだけでは防げない)と、[構造の検査の死角](01-clean-architecture/11-enforcement.md#検査が届かない場所)です。抜粋とリンク先は、反映後の姿です。
+- タグ [`v0.1.1`](https://github.com/AkinoriS83/ca-chat-app-v2/tree/v0.1.1)(コミット `b31a34b`)です。フェーズ1の5つの機能(登録とログイン、多言語対応、会話の一覧と履歴、切断からの復帰、プレゼンス)が完了した時点に当たります。コードへのリンクと行番号は、すべてこのタグに固定しています。その後の変更は反映されません。
+- コードの抜粋は、元のファイルから機械的に取り出したものです。行範囲つきのリンクに続く抜粋が、タグの該当する行と一致することを、機械的に確かめています。`// …` で省略した抜粋、字下げを落とした抜粋、解説のために書いた例は、その旨を本文に書いているか、見て分かる形にしています。
+- 検査やテストの出力例は、`v0.1.1` のコードを写した場所で実際に動かして得たものです(Go 1.27.5、go-arch-lint 1.19.3、golangci-lint 2.16.0。2026-12-23)。[構造を機械で守る](01-clean-architecture/11-enforcement.md)の実験、[層ごとのテスト](01-clean-architecture/10-testing-by-layer.md)の表、[演習](01-clean-architecture/13-exercises.md) B の結果、[演習 C の解答例](01-clean-architecture/14-exercise-solution.md)が、これに当たります。サーバーのテストは、PostgreSQL に対するものを含めて実行しました。`v0.1.1` の全体が `make check`(クライアントのテストと、E2E テストを含む)を通ることも、確かめています。
+- 次の3つの出力例は、以前の時点で得たもので、`v0.1.1` では取り直していません。[秘密の値がログに出た例](01-clean-architecture/03-domain.md#落とし穴-string-を付けないだけでは防げない)(修正の前の振る舞いを示すもの)、[SQL の連結がコンパイルエラーになる例](03-database/01-drivers-and-query-port.md)(関わるコードは、その後、変わっていません)、[記録の例](04-security/05-information-hiding.md)(日付が入っています)です。
+- この資料を作る過程で見つかった2点は、本体に反映されており、`v0.1.1` も、これを含みます。[秘密の値がログに出うる問題](01-clean-architecture/03-domain.md#落とし穴-string-を付けないだけでは防げない)と、[構造の検査の死角](01-clean-architecture/11-enforcement.md#検査が届かない場所)です。抜粋とリンク先は、反映後の姿です。
 - 資料と、プロジェクトの文書やコードが食い違う場合は、プロジェクト側が正です。

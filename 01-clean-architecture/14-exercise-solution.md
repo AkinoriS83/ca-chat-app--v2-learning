@@ -2,7 +2,13 @@
 
 [演習 C](13-exercises.md#c-作る-表示名を変更する)「表示名を変更する」の解答例です。先に自分で書いてから見ることを勧めます。
 
-コミット `24e8fc1` の写しに対して実装し、`go build`、`go vet`、go-arch-lint、golangci-lint がすべて通ること、ユースケース・ハンドラー・通し・保管アダプター(SQLite)のテストが通ることを確かめました。PostgreSQL に対するテストは実行していません。`v0.1.0` に対しては動かしていませんが、`24e8fc1` との差(ドメインの2つのファイルとそのテスト、アーキテクチャ概要)は、解答例が変えるファイルを含みません。
+タグ `v0.1.1` の写しに対して実装し、次のことを確かめました(Go 1.27.5、golangci-lint 2.16.0、go-arch-lint 1.19.3。プロジェクトの `make server-lint` と、`go` のコンテナを使用)。
+
+- `go build`、`go vet`、書式(gofmt)、golangci-lint、go-arch-lint が、すべて通る。
+- サーバーのすべてのテストが通る。保管アダプターのテストは、PostgreSQL と SQLite の両方で実行した。
+- 下の差分(`git diff -U2` の出力)は、手を入れていない `v0.1.1` にそのまま当たる。
+
+解答例のテストは、ユースケースと保管アダプターのものだけです。経路(`POST /api/profile/display-name`)については、成功、422、400、401 を返すことを、一時的な通しのテストで確かめましたが、解答例には含めていません。
 
 ## 1. 入力ポート
 
@@ -19,7 +25,7 @@
 +
  // SendMessage は、メッセージを送る(UC-09)。
  type SendMessage interface {
-@@ -123,4 +128,10 @@
+@@ -134,4 +139,10 @@
  }
  
 +// ChangeDisplayNameInput は、表示名の変更の入力。
@@ -276,18 +282,18 @@ func TestChangeDisplayName(t *testing.T) {
 ```diff
 --- a/server/internal/adapter/httpapi/handler.go
 +++ b/server/internal/adapter/httpapi/handler.go
-@@ -26,4 +26,5 @@
+@@ -27,4 +27,5 @@
  	CurrentSession       inport.CurrentSession
  	FindPartner          inport.FindPartner
 +	ChangeDisplayName    inport.ChangeDisplayName
  	SendMessage          inport.SendMessage
  	ReadHistory          inport.ReadHistory
-@@ -75,4 +76,5 @@
+@@ -89,4 +90,5 @@
  	mux.HandleFunc("POST /api/session/logout", h.handleLogout)
  	mux.HandleFunc("POST /api/partner-lookup", h.handleFindPartner)
 +	mux.HandleFunc("POST /api/profile/display-name", h.handleChangeDisplayName)
+ 	mux.HandleFunc("GET /api/conversations", h.handleListConversations)
  	mux.HandleFunc("GET /api/partners/{partner}/messages", h.handleReadHistory)
- 	mux.HandleFunc("POST /api/partners/{partner}/messages", h.handleSendMessage)
 ```
 
 ```diff
@@ -308,7 +314,7 @@ func TestChangeDisplayName(t *testing.T) {
 ```diff
 --- a/server/internal/adapter/httpapi/operations.go
 +++ b/server/internal/adapter/httpapi/operations.go
-@@ -237,4 +237,26 @@
+@@ -238,4 +238,26 @@
  }
  
 +// handleChangeDisplayName は、自分の表示名を変更する。
@@ -333,8 +339,8 @@ func TestChangeDisplayName(t *testing.T) {
 +	writeJSON(w, http.StatusOK, profileResponse{Profile: toProfileJSON(out)})
 +}
 +
- // handleReadHistory は、会話を開いて、履歴を返す。会話は、経路の中の、相手を指定する値で指定する(WS-D8、RL-D6)。
- func (h *Handler) handleReadHistory(w http.ResponseWriter, r *http.Request) {
+ // cursorParam は、問い合わせの引数 name から、起点を取り出す。形式は、判定しない(ユースケースが、ログイン状態の後に判定する)。
+ //
 ```
 
 読む、詰める、呼ぶ、返す。ほかのハンドラーと同じ4段階です。
@@ -346,12 +352,12 @@ func TestChangeDisplayName(t *testing.T) {
 ```diff
 --- a/server/cmd/server/main.go
 +++ b/server/cmd/server/main.go
-@@ -238,4 +238,5 @@
+@@ -243,4 +243,5 @@
  		CurrentSession:       usecase.NewCurrentSession(st.sessions, now),
  		FindPartner:          usecase.NewFindPartner(st.sessions, st.users, limiter, events, now),
 +		ChangeDisplayName:    usecase.NewChangeDisplayName(st.sessions, events, st.users, now),
- 		SendMessage:          usecase.NewSendMessage(st.sessions, events, st.users, st.messages, delivery, now),
- 		ReadHistory:          usecase.NewReadHistory(st.sessions, events, st.users, st.messages, now),
+ 		SendMessage:          usecase.NewSendMessage(st.sessions, events, st.users, st.messages, delivery, limiter, now),
+ 		ReadHistory:          usecase.NewReadHistory(st.sessions, events, st.users, st.messages, delivery, now),
 ```
 
 ## 振り返り
@@ -374,5 +380,6 @@ func TestChangeDisplayName(t *testing.T) {
 - 既存の手順(`SendMessage` や `Login`)のファイルには触れていない。
 - ドメインは変更なし。規則が再利用できた。
 - 迷う場面が少なかった。「どこに何を書くか」が先に決まっていた。
+- 会話の一覧(`ListConversations`)には何も足していないのに、相手の一覧には、次の取得から新しい表示名が現れる(上の一時的な通しのテストで確かめた)。一覧が、取得のたびに保管先からプロフィールを引いているため。即時には伝わらない。これをどうするかが、[演習の発展](13-exercises.md#発展)の1問目である。
 
 このコストを高いと見るか安いと見るかは、アプリの寿命と、関わる人の数によって変わります。[コストと教訓](12-tradeoffs.md) に戻って、自分の現場に当てはめて考えてみてください。

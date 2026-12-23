@@ -1,6 +1,6 @@
 # トランザクションと同時実行
 
-ファイル: [`sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/store.go) の `Save`、[`accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/accounts.go) の `Register`
+ファイル: [`sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/sqlstore/store.go) の `Save`、[`accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/sqlstore/accounts.go) の `Register`
 
 「1人で試すと動くのに、同時に使うと壊れる」。この種の不具合は、テストで見つけにくく、本番で突然現れます。このプロジェクトが同時実行をどう扱っているかを、2つの操作で見ます。
 
@@ -12,7 +12,7 @@
 2. 会話内の位置は、1から隙間なく続く。
 3. 同じ送信(送信者と送信の識別子が同じ)は、1件しか保管されない。
 
-[`server/internal/adapter/sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/store.go#L114-L185)(L114〜L185)
+[`server/internal/adapter/sqlstore/store.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/sqlstore/store.go#L115-L186)(L115〜L186)
 
 ```go
 // Save は、会話がなければ成立させ、メッセージを保管する。1つのトランザクションで行う。
@@ -124,6 +124,8 @@ sequenceDiagram
 
 同じ会話の保管だけが直列になり、別の会話同士は並行して進みます。
 
+この連番は、順序を決めるだけでなく、取得の起点にもなっています。履歴を遡るときは「この位置より前」を求め([スキーマと SQL](02-schema-and-sql.md#最新の-n-件を古い順で))、クライアントは、切断から復帰したときに、取得した分と示している分を、位置で突き合わせます。位置が保管した順に増え、使い直されないことが、その前提です。
+
 細部にもう1つ工夫があります。PostgreSQL の既定の分離レベル(Read Committed)では、**文ごとに**その時点で確定済みのデータが見えます。ロックを得た**後の**文で `MAX` を読むので、先に確定した相手の行が必ず見えます。1つの文にまとめてしまうと、この保証は崩れかねません。
 
 ### SQLite では、なぜロックが要らないのか
@@ -144,7 +146,7 @@ SQLite は、書き込みのトランザクションを同時に1つしか許し
 
 `Register` は、申し込みを消して利用者を作ります。
 
-[`server/internal/adapter/sqlstore/accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/accounts.go#L110-L147)(L110〜L147)
+[`server/internal/adapter/sqlstore/accounts.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/sqlstore/accounts.go#L110-L147)(L110〜L147)
 
 ```go
 func (s Accounts) Register(ctx context.Context, application domain.CredentialDigest, account domain.Account) error {
@@ -195,13 +197,23 @@ ON CONFLICT DO NOTHING`,
 
 重複の検出には、ドライバのエラーコード(PostgreSQL なら `23505`)を調べる方法もあります。ここでは「入った行の数」で判断しています。DB ごとに違うエラーの形に依存せず、PostgreSQL で問題になる「エラーが起きたトランザクションは、以後の文を受け付けない」という制約も避けられます。
 
+## 確定した書き込みを、失わない
+
+制約とロックが守るのは、**同時**に来た要求です。もう1つ、**直後に止まった**場合があります。「送信できました」と示したメッセージは、その直後にサーバーや DB のプロセスが異常終了しても、残っていなければなりません(RC-13)。
+
+アプリの側の決まりは1つです。完了の応答は、`InTx` のコミットが成功を返した**後**に返す。`Save` が `nil` を返すのは、コミットの後だけなので、ユースケースは意識せずに守れています。
+
+DB の側は、**何もしない**ことが決定です([ADR-0023](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/adr/0023-store-durability.md))。PostgreSQL の、書き込みを保つことに関わる3つの設定(`fsync`、`synchronous_commit`、`full_page_writes`)を既定のまま使い、`compose.yaml` にも、接続の設定にも、文にも、指定を書いていません。これらを緩める指定を足さないこと、ログを書かない表(unlogged)を使わないことが、レビューで確かめる事項になっています。「書いていないこと」が設計である例です。
+
+機器の電源が断たれた場合まで保たれるかは、ローカルの開発環境では確かめられないため、設置環境を扱うスライスに送られています。
+
 ## アプリ側のロックに頼らない
 
 これらはすべて、DB の制約とロックで守られています。Go の `sync.Mutex` を使えば簡単に見えますが、効くのは1つのプロセスの中だけです。サーバーを2台にした瞬間に破れます。
 
 ## 同時実行をテストする
 
-[`server/internal/adapter/sqlstore/store_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/sqlstore/store_test.go#L359-L395)(L359〜L395)
+[`server/internal/adapter/sqlstore/store_test.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/sqlstore/store_test.go#L359-L395)(L359〜L395)
 
 ```go
 // WS-06: 2人が、同時に、最初のメッセージを保管しても、会話は1つであり、両方のメッセージが、その会話に入る。
@@ -231,7 +243,7 @@ func TestConcurrentFirstMessages(t *testing.T) {
 			if n := count(t, s, "conversations"); n != 1 {
 				t.Fatalf("会話の数が違う: %d", n)
 			}
-			msgs, err := s.Messages().Latest(ctx, pair(t, "alice", "bob"), 50)
+			msgs, err := s.Messages().Latest(ctx, pair(t, "alice", "bob"), nil, 50)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -260,5 +272,7 @@ func TestConcurrentFirstMessages(t *testing.T) {
 |---|---|---|
 | 1操作 = 1トランザクション(このプロジェクト) | ユースケースがトランザクションを意識しない | 複数の集まりをまたぐ更新のたびに、専用の操作が要る |
 | Unit of Work(ユースケースが範囲を指定) | 組み合わせが自由 | トランザクションという技術の概念が、内側に現れる |
+
+どちらの方式でも、難しいのは、**排他の中で行う判定が大きくなったとき**です。`Register` や `Save` の判定は「入った行の数を見る」程度なので、アダプターに置いても、業務の規則が外へ出た、とは感じません。判定そのものが規則のかたまりになると、そうはいきません。このプロジェクトは、DB ではなくメモリの上の状態(オンラインかどうか)で、初めてこの問いに当たり、「ユースケースが関数を渡し、アダプターが排他の中で実行する」という3つ目の形を採りました([並行処理](../02-go-server/04-concurrency.md#ロックの中で渡された関数を実行する))。同じ問いは、トランザクションの中で判定が要る操作を加えるときにも起こりうる、と観察記録(O-22)は書いています。
 
 ログインでは、前のセッションの削除と新しいセッションの作成が別々のトランザクションです。間で失敗しても「ログアウト状態になるだけ」で安全なので、まとめる必要がないと判断されています。**すべてを1つのトランザクションにするのではなく、途中で失敗したときに安全な側へ倒れるかを考える**、という視点も参考になります。

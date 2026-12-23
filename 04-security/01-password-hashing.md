@@ -1,6 +1,6 @@
 # パスワードの保管
 
-ファイル: [`argon2hasher/argon2hasher.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/argon2hasher/argon2hasher.go)、決定は [ADR-0012](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/docs/adr/0012-secret-hashing.md)
+ファイル: [`argon2hasher/argon2hasher.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/argon2hasher/argon2hasher.go)、決定は [ADR-0012](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/docs/adr/0012-secret-hashing.md)
 
 ## 前提: DB は漏れるものとして考える
 
@@ -32,7 +32,7 @@ SHA-256 のような普通のハッシュ関数では足りません。**速す�
 
 ## 変換と保管の形
 
-[`server/internal/adapter/argon2hasher/argon2hasher.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/adapter/argon2hasher/argon2hasher.go#L72-L99)(L72〜L99)
+[`server/internal/adapter/argon2hasher/argon2hasher.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/adapter/argon2hasher/argon2hasher.go#L72-L99)(L72〜L99)
 
 ```go
 func (s *slot) Release() {
@@ -81,7 +81,7 @@ $argon2id$v=19$m=19456,t=2,p=1$<ソルト>$<ハッシュ値>
 
 ## アカウントがない場合にも、計算する
 
-[`server/internal/usecase/session.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/session.go#L76-L89)(L76〜L89)
+[`server/internal/usecase/session.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/usecase/session.go#L80-L93)(L80〜L93)
 
 ```go
 // 4. 照合する。アカウントがない場合も、1回の計算を行う(ADR-0012「アカウントがない場合」)。
@@ -112,7 +112,7 @@ if found {
 
 そこで、計算の「枠」を4つに限り、枠を得てからでないと計算できない形にしました。
 
-[`server/internal/usecase/outport/outport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.0/server/internal/usecase/outport/outport.go#L78-L95)(L78〜L95)
+[`server/internal/usecase/outport/outport.go`](https://github.com/AkinoriS83/ca-chat-app-v2/blob/v0.1.1/server/internal/usecase/outport/outport.go#L93-L110)(L93〜L110)
 
 ```go
 // SecretHasher は、秘密を、復元できない形に変換し、照合する(ADR-0012)。
